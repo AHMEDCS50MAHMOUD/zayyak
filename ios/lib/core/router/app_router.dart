@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zayyak/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:zayyak/features/admin/presentation/screens/admin_stores_screen.dart';
+import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
+import 'package:zayyak/features/auth/presentation/screens/login_screen.dart';
+import 'package:zayyak/features/auth/presentation/screens/register_screen.dart';
+import 'package:zayyak/features/products/presentation/screens/home_screen.dart';
+import 'package:zayyak/features/stores/presentation/providers/my_store_controller.dart';
+import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
+import 'package:zayyak/features/stores/presentation/screens/store_dashboard_screen.dart';
+import 'package:zayyak/features/stores/presentation/screens/store_pending_screen.dart';
+
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const login = '/login';
+  static const register = '/register';
+  static const home = '/';
+  static const admin = '/admin';
+  static const adminStores = '/admin/stores';
+  static const store = '/store';
+  static const storeRegister = '/store/register';
+  static const storePending = '/store/pending';
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref
+    ..listen(authControllerProvider, (previous, next) => refresh.value++)
+    ..listen(myStoreProvider, (previous, next) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
+  String? redirect(BuildContext context, GoRouterState state) {
+    final auth = ref.read(authControllerProvider);
+    final location = state.matchedLocation;
+    final onSplash = location == AppRoutes.splash;
+
+    if (auth.isLoading) return onSplash ? null : AppRoutes.splash;
+
+    final user = auth.value;
+    final onAuthPage =
+        location == AppRoutes.login || location == AppRoutes.register;
+
+    // Signed out
+    if (user == null) return onAuthPage ? null : AppRoutes.login;
+
+    // Platform admin
+    if (user.isAdmin) {
+      return (onAuthPage || onSplash) ? AppRoutes.admin : null;
+    }
+
+    // Store owner: route by the state of the store application
+    if (user.isStoreOwner) {
+      final storeState = ref.read(myStoreProvider);
+      if (storeState.isLoading) return onSplash ? null : AppRoutes.splash;
+
+      final store = storeState.value;
+      if (store == null) {
+        return location == AppRoutes.storeRegister
+            ? null
+            : AppRoutes.storeRegister;
+      }
+      if (!store.isActive) {
+        return location == AppRoutes.storePending
+            ? null
+            : AppRoutes.storePending;
+      }
+      return location == AppRoutes.store ? null : AppRoutes.store;
+    }
+
+    // Customer (may open the store application form)
+    if (location == AppRoutes.storeRegister) return null;
+    if (onAuthPage ||
+        onSplash ||
+        location.startsWith(AppRoutes.admin) ||
+        location.startsWith(AppRoutes.store)) {
+      return AppRoutes.home;
+    }
+    return null;
+  }
+
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: redirect,
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => RegisterScreen(
+          asMerchant: state.uri.queryParameters['merchant'] == 'true',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminStores,
+        builder: (context, state) => const AdminStoresScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.store,
+        builder: (context, state) => const StoreDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeRegister,
+        builder: (context, state) => const RegisterStoreScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storePending,
+        builder: (context, state) => const StorePendingScreen(),
+      ),
+    ],
+  );
+});
