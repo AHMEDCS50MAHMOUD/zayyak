@@ -6,7 +6,10 @@ import 'package:zayyak/features/admin/presentation/screens/admin_stores_screen.d
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
 import 'package:zayyak/features/auth/presentation/screens/login_screen.dart';
 import 'package:zayyak/features/auth/presentation/screens/register_screen.dart';
+import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/presentation/screens/home_screen.dart';
+import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
+import 'package:zayyak/features/products/presentation/screens/store_products_screen.dart';
 import 'package:zayyak/features/stores/presentation/providers/my_store_controller.dart';
 import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_dashboard_screen.dart';
@@ -22,6 +25,8 @@ abstract final class AppRoutes {
   static const store = '/store';
   static const storeRegister = '/store/register';
   static const storePending = '/store/pending';
+  static const storeProducts = '/store/products';
+  static const storeProductForm = '/store/products/form';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -66,7 +71,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? null
             : AppRoutes.storePending;
       }
-      return location == AppRoutes.store ? null : AppRoutes.store;
+      final inStoreArea = location == AppRoutes.store ||
+          location.startsWith(AppRoutes.storeProducts);
+      return inStoreArea ? null : AppRoutes.store;
     }
 
     // Customer (may open the store application form)
@@ -116,6 +123,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.store,
         builder: (context, state) => const StoreDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeProducts,
+        builder: (context, state) => const StoreProductsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeProductForm,
+        builder: (context, state) =>
+            ProductFormScreen(product: state.extra as Product?),
       ),
       GoRoute(
         path: AppRoutes.storeRegister,

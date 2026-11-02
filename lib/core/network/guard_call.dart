@@ -8,6 +8,8 @@ Future<Either<Failure, T>> guardCall<T>(Future<T> Function() action) async {
     return Right(await action());
   } on PostgrestException catch (e) {
     return Left(_fromPostgrest(e));
+  } on StorageException catch (e) {
+    return Left(ServerFailure('تعذر رفع الصورة: ${e.message}'));
   } catch (_) {
     return const Left(ServerFailure());
   }
@@ -20,6 +22,9 @@ Failure _fromPostgrest(PostgrestException e) {
   }
   if (message.contains('store already registered')) {
     return const ServerFailure('لديك طلب متجر مسجل بالفعل');
+  }
+  if (message.contains('at least one variant')) {
+    return const ServerFailure('أضف مقاساً ولوناً واحداً على الأقل');
   }
   return ServerFailure(e.message);
 }
