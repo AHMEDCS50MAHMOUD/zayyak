@@ -26,5 +26,20 @@ Failure _fromPostgrest(PostgrestException e) {
   if (message.contains('at least one variant')) {
     return const ServerFailure('أضف مقاساً ولوناً واحداً على الأقل');
   }
+  if (message.contains('insufficient stock')) {
+    return const ServerFailure('الكمية المطلوبة غير متوفرة لأحد المنتجات');
+  }
+  if (message.contains('invalid coupon')) {
+    return const ServerFailure('كود الخصم غير صالح أو منتهي');
+  }
+  if (message.contains('below coupon minimum')) {
+    return const ServerFailure('قيمة الطلب أقل من الحد الأدنى لكود الخصم');
+  }
+  if (message.contains('unavailable') || message.contains('variant not found')) {
+    return const ServerFailure('أحد المنتجات لم يعد متاحاً، حدّث السلة');
+  }
+  if (message.contains('order is closed')) {
+    return const ServerFailure('لا يمكن تعديل هذا الطلب');
+  }
   return ServerFailure(e.message);
 }

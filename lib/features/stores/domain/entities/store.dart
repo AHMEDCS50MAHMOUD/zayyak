@@ -23,6 +23,7 @@ class Store extends Equatable {
     required this.status,
     this.whatsappNumber,
     this.description,
+    this.shippingFee = 0,
   });
 
   final String id;
@@ -33,6 +34,7 @@ class Store extends Equatable {
   final String phone;
   final String? whatsappNumber;
   final String? description;
+  final double shippingFee;
   final StoreStatus status;
 
   bool get isActive => status == StoreStatus.active;
@@ -47,6 +49,7 @@ class Store extends Equatable {
         phone,
         whatsappNumber,
         description,
+        shippingFee,
         status,
       ];
 }

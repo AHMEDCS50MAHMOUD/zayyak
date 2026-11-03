@@ -12,16 +12,20 @@ class ProductModel extends Product {
     required super.variants,
     super.categoryId,
     super.description,
+    super.storeName,
   });
 
-  /// Expects a `products` row with embedded `product_variants(*)`.
+  /// Expects a `products` row with embedded `product_variants(*)`
+  /// and optionally `stores(name)`.
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final rawImages = (json['color_images'] as Map?) ?? const {};
     final rawVariants = (json['product_variants'] as List?) ?? const [];
+    final store = json['stores'];
 
     return ProductModel(
       id: json['id'] as String,
       storeId: json['store_id'] as String,
+      storeName: store is Map ? store['name'] as String? : null,
       categoryId: json['category_id'] as String?,
       name: json['name'] as String,
       description: json['description'] as String?,

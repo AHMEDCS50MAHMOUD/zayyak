@@ -6,10 +6,16 @@ import 'package:zayyak/features/admin/presentation/screens/admin_stores_screen.d
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
 import 'package:zayyak/features/auth/presentation/screens/login_screen.dart';
 import 'package:zayyak/features/auth/presentation/screens/register_screen.dart';
+import 'package:zayyak/features/cart/presentation/screens/cart_screen.dart';
+import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
+import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
+import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
+import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
+import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
-import 'package:zayyak/features/products/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
 import 'package:zayyak/features/products/presentation/screens/store_products_screen.dart';
+import 'package:zayyak/features/stores/domain/entities/store.dart';
 import 'package:zayyak/features/stores/presentation/providers/my_store_controller.dart';
 import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_dashboard_screen.dart';
@@ -27,6 +33,11 @@ abstract final class AppRoutes {
   static const storePending = '/store/pending';
   static const storeProducts = '/store/products';
   static const storeProductForm = '/store/products/form';
+  static const product = '/product';
+  static const shop = '/shop';
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const orders = '/orders';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -111,6 +122,32 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.product,
+        redirect: (context, state) =>
+            state.extra is Product ? null : AppRoutes.home,
+        builder: (context, state) =>
+            ProductDetailsScreen(product: state.extra! as Product),
+      ),
+      GoRoute(
+        path: AppRoutes.shop,
+        redirect: (context, state) =>
+            state.extra is Store ? null : AppRoutes.home,
+        builder: (context, state) =>
+            StorePageScreen(store: state.extra! as Store),
+      ),
+      GoRoute(
+        path: AppRoutes.cart,
+        builder: (context, state) => const CartScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.checkout,
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        builder: (context, state) => const MyOrdersScreen(),
       ),
       GoRoute(
         path: AppRoutes.admin,

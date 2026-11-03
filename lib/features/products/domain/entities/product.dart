@@ -12,10 +12,14 @@ class Product extends Equatable {
     required this.variants,
     this.categoryId,
     this.description,
+    this.storeName,
   });
 
   final String id;
   final String storeId;
+
+  /// Filled when the product is loaded for customers.
+  final String? storeName;
   final String? categoryId;
   final String name;
   final String? description;
@@ -35,6 +39,7 @@ class Product extends Equatable {
   List<Object?> get props => [
         id,
         storeId,
+        storeName,
         categoryId,
         name,
         description,

@@ -49,4 +49,27 @@ abstract final class ProductOptions {
   };
 
   static List<String> get colorNames => colorSwatches.keys.toList();
+
+  /// Orders sizes like the lists above; unknown ones go last.
+  static List<String> sortSizes(Iterable<String> values) =>
+      _sortByPreset(values, allSizes);
+
+  static List<String> sortColors(Iterable<String> values) =>
+      _sortByPreset(values, colorNames);
+
+  static List<String> _sortByPreset(
+    Iterable<String> values,
+    List<String> preset,
+  ) {
+    int rank(String v) {
+      final i = preset.indexOf(v);
+      return i == -1 ? preset.length : i;
+    }
+
+    return values.toSet().toList()
+      ..sort((a, b) {
+        final byRank = rank(a).compareTo(rank(b));
+        return byRank != 0 ? byRank : a.compareTo(b);
+      });
+  }
 }

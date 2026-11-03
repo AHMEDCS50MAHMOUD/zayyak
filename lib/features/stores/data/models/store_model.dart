@@ -11,6 +11,7 @@ class StoreModel extends Store {
     required super.status,
     super.whatsappNumber,
     super.description,
+    super.shippingFee,
   });
 
   factory StoreModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +24,7 @@ class StoreModel extends Store {
       phone: json['phone'] as String,
       whatsappNumber: json['whatsapp_number'] as String?,
       description: json['description'] as String?,
+      shippingFee: (json['shipping_fee'] as num?)?.toDouble() ?? 0,
       status: StoreStatus.fromString(json['status'] as String),
     );
   }
