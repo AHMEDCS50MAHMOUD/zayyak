@@ -10,11 +10,16 @@ import 'package:zayyak/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
+import 'package:zayyak/features/coupons/domain/entities/coupon.dart';
+import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.dart';
+import 'package:zayyak/features/coupons/presentation/screens/coupons_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
 import 'package:zayyak/features/products/presentation/screens/store_products_screen.dart';
+import 'package:zayyak/features/reports/presentation/screens/reports_screen.dart';
+import 'package:zayyak/features/store_orders/presentation/screens/store_orders_screen.dart';
 import 'package:zayyak/features/stores/domain/entities/store.dart';
 import 'package:zayyak/features/stores/presentation/providers/my_store_controller.dart';
 import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
@@ -33,6 +38,10 @@ abstract final class AppRoutes {
   static const storePending = '/store/pending';
   static const storeProducts = '/store/products';
   static const storeProductForm = '/store/products/form';
+  static const storeOrders = '/store/orders';
+  static const storeReports = '/store/reports';
+  static const storeCoupons = '/store/coupons';
+  static const storeCouponForm = '/store/coupons/form';
   static const product = '/product';
   static const shop = '/shop';
   static const cart = '/cart';
@@ -82,8 +91,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? null
             : AppRoutes.storePending;
       }
+      // The dashboard and every page under /store/ except the application
+      // screens (register / pending) are open to an active store owner.
       final inStoreArea = location == AppRoutes.store ||
-          location.startsWith(AppRoutes.storeProducts);
+          (location.startsWith('${AppRoutes.store}/') &&
+              location != AppRoutes.storeRegister &&
+              location != AppRoutes.storePending);
       return inStoreArea ? null : AppRoutes.store;
     }
 
@@ -169,6 +182,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.storeProductForm,
         builder: (context, state) =>
             ProductFormScreen(product: state.extra as Product?),
+      ),
+      GoRoute(
+        path: AppRoutes.storeOrders,
+        builder: (context, state) => const StoreOrdersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeReports,
+        builder: (context, state) => const ReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeCoupons,
+        builder: (context, state) => const CouponsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.storeCouponForm,
+        builder: (context, state) =>
+            CouponFormScreen(coupon: state.extra as Coupon?),
       ),
       GoRoute(
         path: AppRoutes.storeRegister,

@@ -41,5 +41,19 @@ Failure _fromPostgrest(PostgrestException e) {
   if (message.contains('order is closed')) {
     return const ServerFailure('لا يمكن تعديل هذا الطلب');
   }
+  if (message.contains('coupons_code_format')) {
+    return const ServerFailure(
+      'الكود من 3 إلى 20 خانة: حروف إنجليزية وأرقام و - _ فقط',
+    );
+  }
+  if (message.contains('coupons_percent_max')) {
+    return const ServerFailure('نسبة الخصم لا تزيد عن 100%');
+  }
+  if (message.contains('coupons_max_uses_positive')) {
+    return const ServerFailure('عدد مرات الاستخدام يجب أن يكون 1 أو أكثر');
+  }
+  if (e.code == '23505' && message.contains('coupons')) {
+    return const ServerFailure('هذا الكود موجود بالفعل في متجرك');
+  }
   return ServerFailure(e.message);
 }
