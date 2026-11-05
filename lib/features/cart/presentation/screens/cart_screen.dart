@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
-import 'package:zayyak/core/utils/formatters.dart';
+import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/cart/domain/entities/cart_item.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
-import 'package:zayyak/features/cart/presentation/widgets/quantity_stepper.dart';
+import 'package:zayyak/shared/widgets/empty_state.dart';
+import 'package:zayyak/shared/widgets/primary_button.dart';
+import 'package:zayyak/shared/widgets/quantity_selector.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -14,95 +17,114 @@ class CartScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cart = ref.watch(cartProvider);
-    final controller = ref.read(cartControllerProvider.notifier);
+    final ctrl = ref.read(cartControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('سلة المشتريات')),
-      bottomNavigationBar: cart.isEmpty
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('إجمالي المنتجات'),
-                        Text(
-                          formatMoney(cart.subtotal),
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'الشحن وكود الخصم يظهران في الخطوة التالية',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => context.push(AppRoutes.checkout),
-                        child: const Text('إتمام الطلب'),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        title: Text('سلتي (${cart.itemCount})'),
+        backgroundColor: AppColors.cream,
+        actions: [
+          if (!cart.isEmpty)
+            TextButton(
+              onPressed: () async {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: const Text('تفريغ السلة'),
+                    content: const Text('هل تريد حذف جميع المنتجات؟'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('إلغاء'),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-      body: cart.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.shopping_cart_outlined, size: 72),
-                  SizedBox(height: 12),
-                  Text('سلتك فارغة'),
-                ],
-              ),
-            )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    for (final group in cart.byStore.values) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.storefront_outlined, size: 18),
-                            const SizedBox(width: 6),
-                            Text(
-                              group.first.storeName,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                          ],
-                        ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('تفريغ'),
                       ),
-                      for (final item in group)
-                        _CartItemTile(
-                          item: item,
-                          onQuantityChanged: (q) =>
-                              controller.setQuantity(item.variantId, q),
-                          onRemove: () => controller.remove(item.variantId),
-                        ),
-                      const SizedBox(height: 12),
                     ],
-                  ],
+                  ),
+                );
+                if (ok == true) await ctrl.clear();
+              },
+              child: const Text('تفريغ',
+                  style: TextStyle(fontFamily: 'Cairo', color: AppColors.error)),
+            ),
+        ],
+      ),
+      body: cart.isEmpty
+          ? EmptyState(
+              icon: Icons.shopping_bag_outlined,
+              title: 'سلتك فارغة',
+              subtitle: 'أضف منتجاتك المفضلة ابدأ التسوق',
+              actionLabel: 'تصفح المنتجات',
+              onAction: () => context.go(AppRoutes.home),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                    ),
+                    children: [
+                      for (final entry in cart.byStore.entries) ...[
+                        _StoreGroupHeader(storeName: entry.value.first.storeName),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (final item in entry.value)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            child: _CartItemCard(
+                              item: item,
+                              onQuantityChanged: (q) =>
+                                  ctrl.setQuantity(item.variantId, q),
+                              onRemove: () => ctrl.remove(item.variantId),
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
+                _CartSummary(
+                  subtotal: cart.subtotal,
+                  onCheckout: () => context.push(AppRoutes.checkout),
+                ),
+              ],
             ),
     );
   }
 }
 
-class _CartItemTile extends StatelessWidget {
-  const _CartItemTile({
+class _StoreGroupHeader extends StatelessWidget {
+  const _StoreGroupHeader({required this.storeName});
+  final String storeName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Icon(Icons.storefront_outlined, size: 16, color: AppColors.taupe),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          storeName,
+          style: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.taupe,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CartItemCard extends StatelessWidget {
+  const _CartItemCard({
     required this.item,
     required this.onQuantityChanged,
     required this.onRemove,
@@ -114,64 +136,158 @@ class _CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: item.imageUrl == null
-                    ? ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_outlined),
-                      )
-                    : CachedNetworkImage(
-                        imageUrl: item.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            const Icon(Icons.broken_image_outlined),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: AppColors.divider, width: .8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            child: SizedBox(
+              width: 80,
+              height: 95,
+              child: item.imageUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: item.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) =>
+                          const ColoredBox(color: AppColors.surface),
+                    )
+                  : const ColoredBox(color: AppColors.surface),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          // Details
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.productName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.charcoal,
+                          height: 1.4,
+                        ),
                       ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.productName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    GestureDetector(
+                      onTap: onRemove,
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.mutedText,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${item.color} · ${item.size}',
+                  style: const TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 12,
+                    color: AppColors.mutedText,
                   ),
-                  Text(
-                    '${item.color} · ${item.size}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(formatMoney(item.lineTotal)),
-                  const SizedBox(height: 4),
-                  QuantityStepper(
-                    value: item.quantity,
-                    max: item.maxQuantity,
-                    onChanged: onQuantityChanged,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    QuantitySelector(
+                      value: item.quantity,
+                      max: item.maxQuantity,
+                      onChanged: onQuantityChanged,
+                    ),
+                    Text(
+                      _fmt(item.lineTotal),
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.charcoal,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: 'حذف',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: onRemove,
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _fmt(double v) {
+    final s = v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+    return '$s ج.م';
+  }
+}
+
+class _CartSummary extends StatelessWidget {
+  const _CartSummary({required this.subtotal, required this.onCheckout});
+
+  final double subtotal;
+  final VoidCallback onCheckout;
+
+  String _fmt(double v) {
+    final s = v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+    return '$s ج.م';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.of(context).padding.bottom + AppSpacing.lg,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(top: BorderSide(color: AppColors.divider, width: .8)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('إجمالي المنتجات',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                      color: AppColors.mutedText)),
+              Text(_fmt(subtotal),
+                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 16,
+                      fontWeight: FontWeight.w700, color: AppColors.charcoal)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'رسوم الشحن وكود الخصم يُحسبان في الخطوة التالية',
+            style: TextStyle(fontFamily: 'Cairo', fontSize: 11,
+                color: AppColors.mutedText),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PrimaryButton(
+            label: 'إتمام الطلب',
+            onPressed: onCheckout,
+            icon: const Icon(Icons.arrow_back_ios_rounded, size: 14),
+          ),
+        ],
       ),
     );
   }

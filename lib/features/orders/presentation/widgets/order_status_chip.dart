@@ -3,19 +3,19 @@ import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 
 extension OrderStatusUi on OrderStatus {
   String get label => switch (this) {
-        OrderStatus.pending => 'قيد المراجعة',
+        OrderStatus.pending   => 'قيد المراجعة',
         OrderStatus.confirmed => 'تم التأكيد',
-        OrderStatus.shipped => 'تم الشحن',
+        OrderStatus.shipped   => 'تم الشحن',
         OrderStatus.delivered => 'تم التسليم',
         OrderStatus.cancelled => 'ملغي',
       };
 
-  Color get color => switch (this) {
-        OrderStatus.pending => Colors.orange,
-        OrderStatus.confirmed => Colors.blue,
-        OrderStatus.shipped => Colors.indigo,
-        OrderStatus.delivered => Colors.green,
-        OrderStatus.cancelled => Colors.red,
+  Color get statusColor => switch (this) {
+        OrderStatus.pending   => const Color(0xFFD4874A),
+        OrderStatus.confirmed => const Color(0xFF4A6C8C),
+        OrderStatus.shipped   => const Color(0xFF7A5C8C),
+        OrderStatus.delivered => const Color(0xFF4A7C59),
+        OrderStatus.cancelled => const Color(0xFFC0392B),
       };
 }
 
@@ -26,13 +26,23 @@ class OrderStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = status.color;
-    return Chip(
-      label: Text(status.label),
-      labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-      backgroundColor: color.withValues(alpha: 0.12),
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
+    final color = status.statusColor;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Text(
+        status.label,
+        style: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
     );
   }
 }

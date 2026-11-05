@@ -7,6 +7,7 @@ import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart
 import 'package:zayyak/features/auth/presentation/screens/login_screen.dart';
 import 'package:zayyak/features/auth/presentation/screens/register_screen.dart';
 import 'package:zayyak/features/cart/presentation/screens/cart_screen.dart';
+import 'package:zayyak/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
@@ -15,6 +16,7 @@ import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.
 import 'package:zayyak/features/coupons/presentation/screens/coupons_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
+import 'package:zayyak/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
 import 'package:zayyak/features/products/presentation/screens/store_products_screen.dart';
@@ -25,12 +27,15 @@ import 'package:zayyak/features/stores/presentation/providers/my_store_controlle
 import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_dashboard_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_pending_screen.dart';
+import 'package:zayyak/shared/widgets/app_shell.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
   static const register = '/register';
   static const home = '/';
+  static const explore = '/explore';
+  static const profile = '/profile';
   static const admin = '/admin';
   static const adminStores = '/admin/stores';
   static const store = '/store';
@@ -132,9 +137,32 @@ final routerProvider = Provider<GoRouter>((ref) {
           asMerchant: state.uri.queryParameters['merchant'] == 'true',
         ),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.explore,
+            builder: (context, state) => ExploreScreen(
+              initialCategoryId: state.uri.queryParameters['category'],
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.cart,
+            builder: (context, state) => const CartScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.orders,
+            builder: (context, state) => const MyOrdersScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.product,
@@ -151,16 +179,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             StorePageScreen(store: state.extra! as Store),
       ),
       GoRoute(
-        path: AppRoutes.cart,
-        builder: (context, state) => const CartScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.checkout,
         builder: (context, state) => const CheckoutScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.orders,
-        builder: (context, state) => const MyOrdersScreen(),
       ),
       GoRoute(
         path: AppRoutes.admin,

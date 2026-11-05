@@ -1,48 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:zayyak/core/router/app_router.dart';
+import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:zayyak/features/orders/domain/entities/customer_order.dart';
 import 'package:zayyak/features/orders/presentation/providers/orders_providers.dart';
 import 'package:zayyak/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:zayyak/shared/widgets/empty_state.dart';
 
 class MyOrdersScreen extends ConsumerWidget {
   const MyOrdersScreen({super.key});
 
-  Future<void> _cancel(
-    BuildContext context,
-    WidgetRef ref,
-    CustomerOrder order,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
+  Future<void> _cancel(BuildContext ctx, WidgetRef ref, CustomerOrder order) async {
+    final ok = await showDialog<bool>(
+      context: ctx,
+      builder: (_) => AlertDialog(
         title: const Text('إلغاء الطلب'),
         content: Text('هل تريد إلغاء طلبك من ${order.storeName}؟'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('لا'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('نعم، إلغاء'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لا')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('نعم')),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
-
+    if (ok != true || !ctx.mounted) return;
     final result = await ref.read(cancelOrderUseCaseProvider)(order.id);
-    if (!context.mounted) return;
-    final failure = result.match<String?>((f) => f.message, (_) => null);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(failure ?? 'تم إلغاء الطلب')),
-    );
-    ref.invalidate(myOrdersProvider);
-    if (failure == null) ref.invalidate(catalogProductsProvider);
+    if (!ctx.mounted) return;
+    final msg = result.match<String?>((f) => f.message, (_) => null);
+    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(msg ?? 'تم الإلغاء')));
+    ref
+      ..invalidate(myOrdersProvider)
+      ..invalidate(catalogProductsProvider);
   }
 
   @override
@@ -50,60 +39,40 @@ class MyOrdersScreen extends ConsumerWidget {
     final orders = ref.watch(myOrdersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('طلباتي'),
-        leading: context.canPop()
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.home_outlined),
-                onPressed: () => context.go(AppRoutes.home),
-              ),
-      ),
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(title: const Text('طلباتي'), backgroundColor: AppColors.cream),
       body: orders.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(error.toString()),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => ref.invalidate(myOrdersProvider),
-                child: const Text('إعادة المحاولة'),
-              ),
-            ],
-          ),
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.taupe)),
+        error: (e, _) => EmptyState(
+          icon: Icons.wifi_off_outlined,
+          title: 'تعذر التحميل',
+          actionLabel: 'إعادة المحاولة',
+          onAction: () => ref.invalidate(myOrdersProvider),
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.receipt_long_outlined, size: 72),
-                  SizedBox(height: 12),
-                  Text('لا توجد طلبات بعد'),
-                ],
-              ),
+            return const EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: 'لا توجد طلبات بعد',
+              subtitle: 'ابدأ تسوقك وستظهر طلباتك هنا',
             );
           }
           return RefreshIndicator(
+            color: AppColors.taupe,
             onRefresh: () async {
               ref.invalidate(myOrdersProvider);
               await ref.read(myOrdersProvider.future);
             },
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) => _OrderCard(
-                    order: items[index],
-                    onCancel: () => _cancel(context, ref, items[index]),
-                  ),
-                ),
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xxxl),
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (context, index) => _OrderCard(
+                order: items[index],
+                onCancel: items[index].canCancel
+                    ? () => _cancel(context, ref, items[index])
+                    : null,
               ),
             ),
           );
@@ -113,108 +82,150 @@ class MyOrdersScreen extends ConsumerWidget {
   }
 }
 
-class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.onCancel});
-
+class _OrderCard extends StatefulWidget {
+  const _OrderCard({required this.order, this.onCancel});
   final CustomerOrder order;
-  final VoidCallback onCancel;
+  final VoidCallback? onCancel;
+
+  @override
+  State<_OrderCard> createState() => _OrderCardState();
+}
+
+class _OrderCardState extends State<_OrderCard> {
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    order.storeName,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+    final order = widget.order;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.divider, width: .8),
+      ),
+      child: Column(
+        children: [
+          // Header
+          InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          order.storeName,
+                          style: const TextStyle(
+                            fontFamily: 'Cairo', fontSize: 15,
+                            fontWeight: FontWeight.w700, color: AppColors.charcoal),
+                        ),
+                      ),
+                      OrderStatusChip(status: order.status),
+                    ],
                   ),
-                ),
-                OrderStatusChip(status: order.status),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    'طلب #${order.id.substring(0, 6).toUpperCase()}  ·  ${formatDateTime(order.createdAt)}',
+                    style: const TextStyle(fontFamily: 'Cairo', fontSize: 11,
+                        color: AppColors.mutedText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('${order.lines.fold(0, (s, l) => s + l.quantity)} قطعة',
+                          style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                              color: AppColors.mutedText)),
+                      Text(_fmt(order.total),
+                          style: const TextStyle(fontFamily: 'Cairo', fontSize: 16,
+                              fontWeight: FontWeight.w700, color: AppColors.charcoal)),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            Text(
-              'طلب #${order.id.substring(0, 6)} · ${formatDateTime(order.createdAt)}',
-              style: theme.textTheme.bodySmall,
-            ),
-            const Divider(height: 24),
-            for (final line in order.lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${line.quantity} × ${line.productName} '
-                        '(${line.color} / ${line.size})',
+          ),
+          // Expanded details
+          if (_expanded) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in order.lines)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${line.quantity} × ${line.productName} (${line.color} / ${line.size})',
+                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                                  color: AppColors.charcoal),
+                            ),
+                          ),
+                          Text(_fmt(line.unitPrice * line.quantity),
+                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                                  fontWeight: FontWeight.w600)),
+                        ],
                       ),
                     ),
-                    Text(formatMoney(line.unitPrice * line.quantity)),
+                  const Divider(height: AppSpacing.lg),
+                  _amountRow('المنتجات', _fmt(order.subtotal)),
+                  if (order.discount > 0)
+                    _amountRow('الخصم', '- ${_fmt(order.discount)}'),
+                  _amountRow('الشحن', _fmt(order.shippingFee)),
+                  _amountRow('الإجمالي', _fmt(order.total), bold: true),
+                  if (widget.onCancel != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: widget.onCancel,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          side: const BorderSide(color: AppColors.error),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                          ),
+                        ),
+                        child: const Text('إلغاء الطلب',
+                            style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                                fontWeight: FontWeight.w600)),
+                      ),
+                    ),
                   ],
-                ),
+                ],
               ),
-            const Divider(height: 24),
-            _AmountRow(label: 'المنتجات', value: formatMoney(order.subtotal)),
-            if (order.discount > 0)
-              _AmountRow(
-                label: 'الخصم',
-                value: '- ${formatMoney(order.discount)}',
-              ),
-            _AmountRow(label: 'الشحن', value: formatMoney(order.shippingFee)),
-            _AmountRow(
-              label: 'الإجمالي',
-              value: formatMoney(order.total),
-              bold: true,
             ),
-            if (order.canCancel) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: OutlinedButton(
-                  onPressed: onCancel,
-                  child: const Text('إلغاء الطلب'),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
+  }
+
+  String _fmt(double v) {
+    final s = v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+    return '$s ج.م';
   }
 }
 
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({
-    required this.label,
-    required this.value,
-    this.bold = false,
-  });
-
-  final String label;
-  final String value;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = bold
-        ? Theme.of(context)
-            .textTheme
-            .titleSmall
-            ?.copyWith(fontWeight: FontWeight.bold)
-        : null;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(label, style: style), Text(value, style: style)],
-      ),
-    );
-  }
+Widget _amountRow(String label, String value, {bool bold = false}) {
+  final style = bold
+      ? const TextStyle(fontFamily: 'Cairo', fontSize: 15,
+          fontWeight: FontWeight.w700, color: AppColors.charcoal)
+      : const TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.mutedText);
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [Text(label, style: style), Text(value, style: style)],
+    ),
+  );
 }

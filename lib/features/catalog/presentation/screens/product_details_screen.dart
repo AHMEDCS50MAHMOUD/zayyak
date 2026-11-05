@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
-import 'package:zayyak/core/utils/formatters.dart';
+import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/cart/domain/entities/cart_item.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
-import 'package:zayyak/features/cart/presentation/widgets/quantity_stepper.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/domain/entities/product_variant.dart';
 import 'package:zayyak/features/products/presentation/widgets/product_options.dart';
+import 'package:zayyak/shared/widgets/color_selector.dart';
+import 'package:zayyak/shared/widgets/price_widget.dart';
+import 'package:zayyak/shared/widgets/quantity_selector.dart';
+import 'package:zayyak/shared/widgets/size_selector.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   const ProductDetailsScreen({required this.product, super.key});
@@ -25,73 +29,98 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   late String _color;
   String? _size;
   int _quantity = 1;
+  late final PageController _imageCtrl;
+  int _imagePage = 0;
 
-  Product get _product => widget.product;
+  Product get p => widget.product;
 
   List<String> get _colors =>
-      ProductOptions.sortColors(_product.variants.map((v) => v.color));
+      ProductOptions.sortColors(p.variants.map((v) => v.color));
 
-  List<String> get _sizes => ProductOptions.sortSizes(
-        _product.variants.where((v) => v.color == _color).map((v) => v.size),
+  List<String> get _sizesForColor => ProductOptions.sortSizes(
+        p.variants.where((v) => v.color == _color).map((v) => v.size),
       );
 
+  Set<String> get _inStockColors => p.variants
+      .where((v) => v.stock > 0)
+      .map((v) => v.color)
+      .toSet();
+
+  Set<String> get _inStockSizesForColor => p.variants
+      .where((v) => v.color == _color && v.stock > 0)
+      .map((v) => v.size)
+      .toSet();
+
   ProductVariant? _variant(String color, String? size) {
-    for (final v in _product.variants) {
+    for (final v in p.variants) {
       if (v.color == color && v.size == size) return v;
     }
     return null;
   }
 
-  bool _colorInStock(String color) =>
-      _product.variants.any((v) => v.color == color && v.stock > 0);
-
-  @override
-  void initState() {
-    super.initState();
-    final colors = _colors;
-    _color = colors.firstWhere(_colorInStock, orElse: () => colors.first);
-    _size = _firstAvailableSize();
-  }
-
   String? _firstAvailableSize() {
-    for (final size in _sizes) {
-      if ((_variant(_color, size)?.stock ?? 0) > 0) return size;
+    for (final size in _sizesForColor) {
+      if (_inStockSizesForColor.contains(size)) return size;
     }
     return null;
   }
 
-  void _selectColor(String color) {
+  @override
+  void initState() {
+    super.initState();
+    final inStock = _inStockColors;
+    _color = inStock.isNotEmpty ? _colors.firstWhere(inStock.contains) : _colors.first;
+    _size = _firstAvailableSize();
+    _imageCtrl = PageController();
+  }
+
+  @override
+  void dispose() {
+    _imageCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onColorChanged(String color) {
     setState(() {
       _color = color;
-      final stillAvailable = (_variant(color, _size)?.stock ?? 0) > 0;
-      if (!stillAvailable) _size = _firstAvailableSize();
+      final stillOk = _inStockSizesForColor.contains(_size);
+      if (!stillOk) _size = _firstAvailableSize();
       _quantity = 1;
+      final colorIndex = _colors.indexOf(color);
+      if (colorIndex >= 0) {
+        _imageCtrl.animateToPage(
+          colorIndex,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+        );
+      }
     });
   }
 
   Future<void> _addToCart(ProductVariant variant) async {
-    final price = variant.priceOverride ?? _product.basePrice;
+    final price = variant.priceOverride ?? p.basePrice;
     await ref.read(cartControllerProvider.notifier).add(
           CartItem(
             variantId: variant.id!,
-            productId: _product.id,
-            storeId: _product.storeId,
-            storeName: _product.storeName ?? 'متجر',
-            productName: _product.name,
+            productId: p.id,
+            storeId: p.storeId,
+            storeName: p.storeName ?? 'متجر',
+            productName: p.name,
             size: variant.size,
             color: variant.color,
             unitPrice: price,
             quantity: _quantity,
             maxQuantity: variant.stock,
-            imageUrl: _product.colorImages[variant.color] ?? _product.coverImage,
+            imageUrl: p.colorImages[variant.color] ?? p.coverImage,
           ),
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('تمت الإضافة إلى السلة'),
+        content: const Text('تمت الإضافة إلى سلتك'),
         action: SnackBarAction(
           label: 'عرض السلة',
+          textColor: AppColors.taupeLight,
           onPressed: () => context.push(AppRoutes.cart),
         ),
       ),
@@ -100,155 +129,345 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final variant = _variant(_color, _size);
     final stock = variant?.stock ?? 0;
-    final price = variant?.priceOverride ?? _product.basePrice;
-    final imageUrl = _product.colorImages[_color] ?? _product.coverImage;
+    final price = variant?.priceOverride ?? p.basePrice;
     final canAdd = variant != null && variant.id != null && stock > 0;
+    final colorUrls = {
+      for (final c in _colors)
+        c: p.colorImages[c] ?? p.coverImage,
+    };
 
     return Scaffold(
-      appBar: AppBar(title: Text(_product.name)),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            onPressed: canAdd ? () => _addToCart(variant) : null,
-            icon: const Icon(Icons.add_shopping_cart),
-            label: Text(canAdd ? 'أضف إلى السلة' : 'غير متوفر'),
+      backgroundColor: AppColors.white,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: _CircleBtn(
+            icon: Icons.arrow_back_ios_rounded,
+            onTap: () => context.pop(),
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: _CircleBtn(
+              icon: Icons.shopping_bag_outlined,
+              onTap: () => context.push(AppRoutes.cart),
+            ),
+          ),
+        ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: imageUrl == null
-                    ? ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_outlined, size: 64),
-                      )
-                    : CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            const Icon(Icons.broken_image_outlined),
-                      ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _product.name,
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    if (_product.storeName != null)
-                      Text(
-                        _product.storeName!,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    const SizedBox(height: 8),
-                    Text(
-                      formatMoney(price),
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(color: theme.colorScheme.primary),
-                    ),
-                    if (_product.description != null) ...[
-                      const SizedBox(height: 12),
-                      Text(_product.description!),
-                    ],
-                    const SizedBox(height: 20),
-                    Text('اللون: $_color', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final color in _colors)
-                          ChoiceChip(
-                            label: Text(color),
-                            avatar: _swatch(color),
-                            selected: _color == color,
-                            onSelected: _colorInStock(color)
-                                ? (_) => _selectColor(color)
-                                : null,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Text('المقاس', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final size in _sizes)
-                          ChoiceChip(
-                            label: Text(size),
-                            selected: _size == size,
-                            onSelected: (_variant(_color, size)?.stock ?? 0) > 0
-                                ? (_) => setState(() {
-                                      _size = size;
-                                      _quantity = 1;
-                                    })
-                                : null,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    if (canAdd) ...[
-                      Row(
+      bottomNavigationBar: _BottomBar(
+        price: price,
+        canAdd: canAdd,
+        stock: stock,
+        onAdd: canAdd ? () => _addToCart(variant) : null,
+        quantity: _quantity,
+        onQuantityChanged: (v) => setState(() => _quantity = v),
+      ),
+      body: CustomScrollView(
+        slivers: [
+          // ── Image gallery ──────────────────────────────────────────────
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.52,
+              child: Stack(
+                children: [
+                  PageView.builder(
+                    controller: _imageCtrl,
+                    itemCount: _colors.length,
+                    onPageChanged: (i) => setState(() {
+                      _imagePage = i;
+                      _onColorChanged(_colors[i]);
+                    }),
+                    itemBuilder: (context, index) {
+                      final url = colorUrls[_colors[index]];
+                      return url == null
+                          ? const ColoredBox(color: AppColors.surface)
+                          : CachedNetworkImage(
+                              imageUrl: url,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, __, ___) =>
+                                  const ColoredBox(color: AppColors.surface),
+                            );
+                    },
+                  ),
+                  // Dots
+                  if (_colors.length > 1)
+                    Positioned(
+                      bottom: AppSpacing.md,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('الكمية', style: theme.textTheme.titleSmall),
-                          const SizedBox(width: 16),
-                          QuantityStepper(
-                            value: _quantity,
-                            max: stock,
-                            onChanged: (v) => setState(() => _quantity = v),
-                          ),
-                          const SizedBox(width: 16),
-                          Text(
-                            stock <= 3 ? 'متبقي $stock فقط' : '',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: theme.colorScheme.error),
-                          ),
+                          for (var i = 0; i < _colors.length; i++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: i == _imagePage ? 20 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i == _imagePage
+                                    ? AppColors.white
+                                    : AppColors.white.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                            ),
                         ],
                       ),
-                    ] else
-                      Text(
-                        'هذا الخيار غير متوفر حالياً',
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: theme.colorScheme.error),
-                      ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+
+          // ── Product info ───────────────────────────────────────────────
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (p.storeName != null)
+                    Text(
+                      p.storeName!,
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 12,
+                        color: AppColors.mutedText,
+                        letterSpacing: .5,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    p.name,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.charcoal,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  PriceWidget(
+                    price: price,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (p.description != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    const Divider(),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      p.description!,
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 14,
+                        color: AppColors.mutedText,
+                        height: 1.7,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  const Divider(),
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // ── Color ──────────────────────────────────────────────
+                  Row(
+                    children: [
+                      const Text(
+                        'اللون:',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.charcoal,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _color,
+                        style: const TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 15,
+                          color: AppColors.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ColorSelector(
+                    colors: _colors,
+                    selected: _color,
+                    enabledColors: _inStockColors,
+                    onSelect: _onColorChanged,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // ── Size ───────────────────────────────────────────────
+                  const Text(
+                    'المقاس:',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.charcoal,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizeSelector(
+                    sizes: _sizesForColor,
+                    selected: _size,
+                    enabledSizes: _inStockSizesForColor,
+                    onSelect: (s) => setState(() {
+                      _size = s;
+                      _quantity = 1;
+                    }),
+                  ),
+                  if (stock > 0 && stock <= 3) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'متبقي $stock قطع فقط!',
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 13,
+                        color: AppColors.warning,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  if (!canAdd && _size != null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.sm),
+                      child: Text(
+                        'هذا الخيار غير متوفر حالياً',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 13,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget? _swatch(String color) {
-    final value = ProductOptions.colorSwatches[color];
-    if (value == null) return null;
-    return CircleAvatar(
-      radius: 8,
-      backgroundColor: value,
-      child: value == Colors.white
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.black26),
+class _CircleBtn extends StatelessWidget {
+  const _CircleBtn({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.white.withValues(alpha: 0.9),
+          shape: BoxShape.circle,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A000000),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(icon, size: 18, color: AppColors.charcoal),
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.price,
+    required this.canAdd,
+    required this.stock,
+    required this.onAdd,
+    required this.quantity,
+    required this.onQuantityChanged,
+  });
+
+  final double price;
+  final bool canAdd;
+  final int stock;
+  final VoidCallback? onAdd;
+  final int quantity;
+  final ValueChanged<int> onQuantityChanged;
+
+  String _fmt(double v) {
+    final s = v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+    return '$s ج.م';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        MediaQuery.of(context).padding.bottom + AppSpacing.md,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(top: BorderSide(color: AppColors.divider, width: .8)),
+      ),
+      child: Row(
+        children: [
+          if (canAdd) ...[
+            QuantitySelector(
+              value: quantity,
+              max: stock,
+              onChanged: onQuantityChanged,
+            ),
+            const SizedBox(width: AppSpacing.md),
+          ],
+          Expanded(
+            child: FilledButton(
+              onPressed: onAdd,
+              style: FilledButton.styleFrom(
+                backgroundColor: canAdd ? AppColors.charcoal : AppColors.border,
+                minimumSize: const Size(double.infinity, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                ),
               ),
-              child: const SizedBox.expand(),
-            )
-          : null,
+              child: Text(
+                canAdd
+                    ? 'أضف للسلة · ${_fmt(price * quantity)}'
+                    : 'اختر المقاس أولاً',
+                style: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

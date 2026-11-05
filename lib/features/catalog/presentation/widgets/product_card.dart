@@ -2,8 +2,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
-import 'package:zayyak/core/utils/formatters.dart';
+import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
+import 'package:zayyak/shared/widgets/loading_skeleton.dart';
+import 'package:zayyak/shared/widgets/price_widget.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, super.key});
@@ -12,50 +15,160 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final soldOut = product.totalStock == 0;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(AppRoutes.product, extra: product),
+    return GestureDetector(
+      onTap: () => context.push(AppRoutes.product, extra: product),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          border: Border.all(color: AppColors.divider, width: .8),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Image ────────────────────────────────────────────────────
             Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (product.coverImage != null)
-                    CachedNetworkImage(
-                      imageUrl: product.coverImage!,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          const Icon(Icons.broken_image_outlined),
-                    )
-                  else
-                    ColoredBox(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      child: const Icon(Icons.image_outlined),
-                    ),
-                  if (soldOut)
-                    const ColoredBox(
-                      color: Colors.black45,
-                      child: Center(
-                        child: Text(
-                          'نفد المخزون',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppSpacing.radiusMd - 1),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (product.coverImage != null)
+                      CachedNetworkImage(
+                        imageUrl: product.coverImage!,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => const SkeletonBox(
+                          height: double.infinity,
+                          radius: 0,
+                        ),
+                        errorWidget: (_, __, ___) => const _ImagePlaceholder(),
+                      )
+                    else
+                      const _ImagePlaceholder(),
+                    if (soldOut)
+                      Container(
+                        color: AppColors.overlay60,
+                        child: const Center(
+                          child: Text(
+                            'نفد المخزون',
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.white,
+                            ),
                           ),
                         ),
                       ),
+                  ],
+                ),
+              ),
+            ),
+            // ── Info ────────────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (product.storeName != null)
+                    Text(
+                      product.storeName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 10,
+                        color: AppColors.mutedText,
+                        letterSpacing: .3,
+                      ),
                     ),
+                  const SizedBox(height: 2),
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.charcoal,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  PriceWidget(price: product.basePrice),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+        color: AppColors.surface,
+        child: Center(
+          child: Icon(
+            Icons.image_outlined,
+            size: 32,
+            color: AppColors.border,
+          ),
+        ),
+      );
+}
+
+/// Horizontal variant: wider, used in carousels.
+class ProductCardHorizontal extends StatelessWidget {
+  const ProductCardHorizontal({required this.product, super.key});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push(AppRoutes.product, extra: product),
+      child: Container(
+        width: 160,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          border: Border.all(color: AppColors.divider, width: .8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 190,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppSpacing.radiusMd - 1),
+                ),
+                child: product.coverImage != null
+                    ? CachedNetworkImage(
+                        imageUrl: product.coverImage!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        placeholder: (_, __) => const SkeletonBox(
+                          height: double.infinity,
+                          radius: 0,
+                        ),
+                        errorWidget: (_, __, ___) => const _ImagePlaceholder(),
+                      )
+                    : const _ImagePlaceholder(),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -63,22 +176,15 @@ class ProductCard extends StatelessWidget {
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  if (product.storeName != null)
-                    Text(
-                      product.storeName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.charcoal,
                     ),
-                  const SizedBox(height: 4),
-                  Text(
-                    formatMoney(product.basePrice),
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(color: theme.colorScheme.primary),
                   ),
+                  const SizedBox(height: 4),
+                  PriceWidget(price: product.basePrice),
                 ],
               ),
             ),

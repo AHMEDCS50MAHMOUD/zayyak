@@ -4,6 +4,6 @@ import 'package:zayyak/core/config/app_env.dart';
 Future<void> initSupabase() async {
   await Supabase.initialize(
     url: AppEnv.supabaseUrl,
-    anonKey: AppEnv.supabaseKey,
+    publishableKey: AppEnv.supabaseKey,
   );
 }
