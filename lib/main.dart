@@ -6,7 +6,7 @@ import 'package:zayyak/core/config/supabase_initializer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load();
+  await dotenv.load(fileName: 'env');
   await initSupabase();
   runApp(const ProviderScope(child: ZayyakApp()));
 }

@@ -16,6 +16,8 @@ import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.
 import 'package:zayyak/features/coupons/presentation/screens/coupons_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
+import 'package:zayyak/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:zayyak/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:zayyak/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
@@ -33,6 +35,7 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
   static const register = '/register';
+  static const onboarding = '/onboarding';
   static const home = '/';
   static const explore = '/explore';
   static const profile = '/profile';
@@ -59,12 +62,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref
     ..listen(authControllerProvider, (previous, next) => refresh.value++)
     ..listen(myStoreProvider, (previous, next) => refresh.value++)
+    ..listen(onboardingDoneProvider, (previous, next) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   String? redirect(BuildContext context, GoRouterState state) {
     final auth = ref.read(authControllerProvider);
     final location = state.matchedLocation;
     final onSplash = location == AppRoutes.splash;
+    final onboardingDone = ref.read(onboardingDoneProvider).value ?? true;
+
+    if (!onboardingDone) {
+      return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+    }
 
     if (auth.isLoading) return onSplash ? null : AppRoutes.splash;
 
@@ -121,6 +130,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: redirect,
     routes: [
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const Scaffold(
