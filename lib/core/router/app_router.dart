@@ -12,6 +12,8 @@ import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
 import 'package:zayyak/features/coupons/domain/entities/coupon.dart';
+import 'package:zayyak/features/admin/presentation/screens/admin_subscriptions_screen.dart';
+import 'package:zayyak/features/subscriptions/presentation/screens/store_subscription_screen.dart';
 import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.dart';
 import 'package:zayyak/features/coupons/presentation/screens/coupons_screen.dart';
 import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
@@ -55,6 +57,8 @@ abstract final class AppRoutes {
   static const cart = '/cart';
   static const checkout = '/checkout';
   static const orders = '/orders';
+  static const storeSubscription  = '/store/subscription';
+  static const adminSubscriptions = '/admin/subscriptions';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -134,6 +138,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.onboarding,
         builder: (context, state) => const OnboardingScreen(),
       ),
+      // routes
+      GoRoute(path: AppRoutes.storeSubscription,
+          builder: (c, s) => const StoreSubscriptionScreen()),
+      GoRoute(path: AppRoutes.adminSubscriptions,
+          builder: (c, s) => const AdminSubscriptionsScreen()),
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const Scaffold(
