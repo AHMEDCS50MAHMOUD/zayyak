@@ -1,11 +1,15 @@
 import 'package:zayyak/features/orders/domain/entities/order_line.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_status.dart';
 import 'package:zayyak/features/store_orders/domain/entities/store_order.dart';
 
 class StoreOrderModel extends StoreOrder {
   const StoreOrderModel({
     required super.id,
     required super.status,
+    super.paymentMethod,
+    super.paymentStatus,
     required super.subtotal,
     required super.discount,
     required super.shippingFee,
@@ -27,6 +31,8 @@ class StoreOrderModel extends StoreOrder {
     return StoreOrderModel(
       id: json['id'] as String,
       status: OrderStatus.fromString(json['status'] as String),
+      paymentMethod: PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
+      paymentStatus: PaymentStatus.fromString(json['payment_status'] as String? ?? 'pending'),
       subtotal: (json['subtotal'] as num).toDouble(),
       discount: (json['discount'] as num).toDouble(),
       shippingFee: (json['shipping_fee'] as num).toDouble(),

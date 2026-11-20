@@ -11,9 +11,10 @@ import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart
 import 'package:zayyak/features/auth/presentation/widgets/auth_input.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
-import 'package:zayyak/features/orders/domain/entities/order_line_request.dart';
-import 'package:zayyak/features/orders/domain/usecases/place_order.dart';
 import 'package:zayyak/features/orders/presentation/providers/orders_providers.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
+import 'package:zayyak/features/payments/presentation/widgets/payment_method_selector.dart';
+import 'package:zayyak/core/providers/supabase_provider.dart';
 import 'package:zayyak/shared/widgets/primary_button.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
@@ -27,11 +28,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _formKey     = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _phone;
-  final _city    = TextEditingController();
-  final _address = TextEditingController();
-  final _notes   = TextEditingController();
+  final _city        = TextEditingController();
+  final _address     = TextEditingController();
+  final _notes       = TextEditingController();
   final _couponInput = TextEditingController();
   final _coupons     = <String>[];
+  PaymentMethod _paymentMethod = PaymentMethod.cash;
   bool _submitting   = false;
 
   @override
@@ -39,14 +41,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.initState();
     final user = ref.read(authControllerProvider).value;
     _name  = TextEditingController(text: user?.fullName ?? '');
-    _phone = TextEditingController(text: user?.phone ?? '');
+    _phone = TextEditingController(text: user?.phone    ?? '');
   }
 
   @override
   void dispose() {
-    _name.dispose(); _phone.dispose();
-    _city.dispose(); _address.dispose();
-    _notes.dispose(); _couponInput.dispose();
+    for (final c in [_name, _phone, _city, _address, _notes, _couponInput]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -63,39 +65,43 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (cart.isEmpty) return;
     setState(() => _submitting = true);
 
-    final result = await ref.read(placeOrderUseCaseProvider)(
-      PlaceOrderParams(
-        items: [
-          for (final i in cart.items)
-            OrderLineRequest(variantId: i.variantId, quantity: i.quantity),
-        ],
-        couponCodes: List.of(_coupons),
-        name:    _name.text,
-        phone:   _phone.text,
-        address: _address.text,
-        city:    _city.text,
-        notes:   _notes.text,
-      ),
-    );
-    if (!mounted) return;
-
-    final failure = result.match<Failure?>((f) => f, (_) => null);
-    if (failure != null) {
+    // Use place_order_v2 which accepts payment_method
+    final client = ref.read(supabaseClientProvider);
+    try {
+      final checkoutId = await client.rpc<dynamic>(
+        'place_order_v2',
+        params: {
+          'p_items': [
+            for (final i in cart.items)
+              {'variant_id': i.variantId, 'quantity': i.quantity},
+          ],
+          'p_coupon_codes':   _coupons,
+          'p_name':           _name.text.trim(),
+          'p_phone':          _phone.text.trim(),
+          'p_address':        _address.text.trim(),
+          'p_city':           _city.text.trim(),
+          'p_notes':          _notes.text.trim().isEmpty
+              ? null
+              : _notes.text.trim(),
+          'p_payment_method': _paymentMethod.dbValue,
+        },
+      );
+      if (!mounted) return;
+      await ref.read(cartControllerProvider.notifier).clear();
+      ref
+        ..invalidate(myOrdersProvider)
+        ..invalidate(catalogProductsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إرسال طلبك بنجاح ✓')),
+      );
+      context.go(AppRoutes.orders);
+    } catch (e) {
+      if (!mounted) return;
       setState(() => _submitting = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(failure.message)));
-      return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
     }
-
-    await ref.read(cartControllerProvider.notifier).clear();
-    ref
-      ..invalidate(myOrdersProvider)
-      ..invalidate(catalogProductsProvider);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم إرسال طلبك بنجاح ✓')),
-    );
-    context.go(AppRoutes.orders);
   }
 
   @override
@@ -109,9 +115,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        title: const Text('إتمام الطلب'),
-        backgroundColor: AppColors.cream,
-      ),
+          title: const Text('إتمام الطلب'), backgroundColor: AppColors.cream),
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg, AppSpacing.md, AppSpacing.lg,
@@ -122,7 +126,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           border: Border(top: BorderSide(color: AppColors.divider, width: .8)),
         ),
         child: PrimaryButton(
-          label: 'تأكيد الطلب · ${formatMoney(cart.subtotal + shipping)}',
+          label:
+              'تأكيد الطلب · ${formatMoney(cart.subtotal + shipping)}',
           onPressed: (_submitting || cart.isEmpty) ? null : _submit,
           loading: _submitting,
         ),
@@ -162,14 +167,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 TextFormField(
                   controller: _address,
                   maxLines: 2,
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15,
-                      color: AppColors.charcoal),
+                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15),
                   decoration: InputDecoration(
                     labelText: 'العنوان بالتفصيل',
                     filled: true,
                     fillColor: AppColors.surface,
-                    labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14,
-                        color: AppColors.mutedText),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                       borderSide: const BorderSide(color: AppColors.border),
@@ -180,7 +182,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.taupe, width: 1.5),
+                      borderSide: const BorderSide(
+                          color: AppColors.taupe, width: 1.5),
                     ),
                   ),
                   validator: (v) => Validators.required(v, 'العنوان'),
@@ -189,14 +192,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 TextFormField(
                   controller: _notes,
                   maxLines: 2,
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15,
-                      color: AppColors.charcoal),
+                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15),
                   decoration: InputDecoration(
                     labelText: 'ملاحظات (اختياري)',
                     filled: true,
                     fillColor: AppColors.surface,
-                    labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14,
-                        color: AppColors.mutedText),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                       borderSide: const BorderSide(color: AppColors.border),
@@ -207,13 +207,29 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.taupe, width: 1.5),
+                      borderSide: const BorderSide(
+                          color: AppColors.taupe, width: 1.5),
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
+
+            // ── Payment Method ──────────────────────────────────────────
+            _SectionCard(
+              title: '',
+              icon: Icons.payment_outlined,
+              children: [
+                PaymentMethodSelector(
+                  selected: _paymentMethod,
+                  onChanged: (m) => setState(() => _paymentMethod = m),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // ── Coupon ──────────────────────────────────────────────────
             _SectionCard(
               title: 'كود الخصم',
               icon: Icons.local_offer_outlined,
@@ -225,30 +241,36 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         controller: _couponInput,
                         textCapitalization: TextCapitalization.characters,
                         textDirection: TextDirection.ltr,
-                        style: const TextStyle(fontFamily: 'Cairo', fontSize: 15,
-                            color: AppColors.charcoal, letterSpacing: 1.5),
+                        style: const TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 15,
+                            letterSpacing: 1.5),
                         onFieldSubmitted: (_) => _addCoupon(),
                         decoration: InputDecoration(
                           hintText: 'مثال: SAVE10',
-                          hintStyle: const TextStyle(fontFamily: 'Cairo',
-                              fontSize: 14, color: AppColors.mutedText,
-                              letterSpacing: 0),
                           filled: true,
                           fillColor: AppColors.surface,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
+                            borderSide:
+                                const BorderSide(color: AppColors.border),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
+                            borderSide:
+                                const BorderSide(color: AppColors.border),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide: const BorderSide(color: AppColors.taupe, width: 1.5),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
+                            borderSide: const BorderSide(
+                                color: AppColors.taupe, width: 1.5),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md, vertical: AppSpacing.md),
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.md),
                         ),
                       ),
                     ),
@@ -260,11 +282,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         side: const BorderSide(color: AppColors.taupe),
                         foregroundColor: AppColors.taupe,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
                         ),
                       ),
                       child: const Text('إضافة',
-                          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+                          style: TextStyle(fontFamily: 'Cairo')),
                     ),
                   ],
                 ),
@@ -276,25 +299,24 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       for (final code in _coupons)
                         Chip(
                           label: Text(code,
-                              style: const TextStyle(fontFamily: 'Cairo',
-                                  fontSize: 12, letterSpacing: .5)),
-                          backgroundColor: AppColors.taupe.withValues(alpha: 0.1),
+                              style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 12,
+                                  letterSpacing: .5)),
+                          backgroundColor:
+                              AppColors.taupe.withValues(alpha: 0.1),
                           side: BorderSide.none,
-                          deleteIcon: const Icon(Icons.close_rounded, size: 16),
-                          onDeleted: () => setState(() => _coupons.remove(code)),
+                          onDeleted: () =>
+                              setState(() => _coupons.remove(code)),
                         ),
                     ],
                   ),
                 ],
-                const SizedBox(height: 4),
-                const Text(
-                  'الخصم يظهر في صفحة "طلباتي" بعد التأكيد',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 11,
-                      color: AppColors.mutedText),
-                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
+
+            // ── Summary ─────────────────────────────────────────────────
             _SectionCard(
               title: 'ملخص الطلب',
               icon: Icons.receipt_long_outlined,
@@ -302,47 +324,43 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 for (final entry in cart.byStore.entries) ...[
                   Row(
                     children: [
-                      const Icon(Icons.storefront_outlined, size: 14,
-                          color: AppColors.taupe),
+                      const Icon(Icons.storefront_outlined,
+                          size: 14, color: AppColors.taupe),
                       const SizedBox(width: 4),
-                      Text(
-                        entry.value.first.storeName,
-                        style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
-                            fontWeight: FontWeight.w600, color: AppColors.charcoal),
-                      ),
+                      Text(entry.value.first.storeName,
+                          style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600)),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: 6),
                   for (final item in entry.value)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              '${item.quantity}× ${item.productName} (${item.color} / ${item.size})',
-                              style: const TextStyle(fontFamily: 'Cairo',
-                                  fontSize: 12, color: AppColors.mutedText),
-                            ),
-                          ),
-                          Text(
-                            formatMoney(item.lineTotal),
-                            style: const TextStyle(fontFamily: 'Cairo',
-                                fontSize: 12, color: AppColors.charcoal),
-                          ),
+                              child: Text(
+                                  '${item.quantity}× ${item.productName} '
+                                  '(${item.color} / ${item.size})',
+                                  style: const TextStyle(
+                                      fontFamily: 'Cairo',
+                                      fontSize: 12,
+                                      color: AppColors.mutedText))),
+                          Text(formatMoney(item.lineTotal),
+                              style: const TextStyle(
+                                  fontFamily: 'Cairo', fontSize: 12)),
                         ],
                       ),
                     ),
-                  _OrderSummaryRow(
-                    'شحن ${entry.value.first.storeName}',
-                    formatMoney(feeMap[entry.key] ?? 0),
-                  ),
+                  _SummaryRow('شحن', formatMoney(feeMap[entry.key] ?? 0)),
                   const Divider(height: AppSpacing.lg),
                 ],
-                _OrderSummaryRow('إجمالي المنتجات', formatMoney(cart.subtotal)),
-                _OrderSummaryRow('الشحن', formatMoney(shipping)),
+                _SummaryRow('إجمالي المنتجات', formatMoney(cart.subtotal)),
+                _SummaryRow('الشحن', formatMoney(shipping)),
                 const Divider(height: AppSpacing.sm),
-                _OrderSummaryRow(
+                _SummaryRow(
                   'الإجمالي',
                   formatMoney(cart.subtotal + shipping),
                   bold: true,
@@ -357,12 +375,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 }
 
-Widget _OrderSummaryRow(String label, String value, {bool bold = false}) {
+Widget _SummaryRow(String label, String value, {bool bold = false}) {
   final style = bold
-      ? const TextStyle(fontFamily: 'Cairo', fontSize: 15,
-          fontWeight: FontWeight.w700, color: AppColors.charcoal)
-      : const TextStyle(fontFamily: 'Cairo', fontSize: 13,
-          color: AppColors.mutedText);
+      ? const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.charcoal)
+      : const TextStyle(
+          fontFamily: 'Cairo', fontSize: 13, color: AppColors.mutedText);
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
@@ -378,7 +399,6 @@ class _SectionCard extends StatelessWidget {
     required this.icon,
     required this.children,
   });
-
   final String title;
   final IconData icon;
   final List<Widget> children;
@@ -395,25 +415,25 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.taupe),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.charcoal,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
+          if (title.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.taupe),
+                const SizedBox(width: AppSpacing.sm),
+                Text(title,
+                    style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.charcoal)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           ...children,
         ],
       ),
     );
   }
 }
+

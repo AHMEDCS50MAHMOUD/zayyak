@@ -121,7 +121,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         action: SnackBarAction(
           label: 'عرض السلة',
           textColor: AppColors.taupeLight,
-          onPressed: () => context.push(AppRoutes.cart),
+          onPressed: () => context.go(AppRoutes.cart),
         ),
       ),
     );
@@ -157,7 +157,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             padding: const EdgeInsets.all(8),
             child: _CircleBtn(
               icon: Icons.shopping_bag_outlined,
-              onTap: () => context.push(AppRoutes.cart),
+              onTap: () => context.go(AppRoutes.cart),
             ),
           ),
         ],

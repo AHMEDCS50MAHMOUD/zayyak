@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:zayyak/features/orders/domain/entities/order_line.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_status.dart';
 
 /// One store's part of a checkout, as seen by the customer.
 class CustomerOrder extends Equatable {
@@ -9,6 +11,8 @@ class CustomerOrder extends Equatable {
     required this.checkoutId,
     required this.storeName,
     required this.status,
+    this.paymentMethod = PaymentMethod.cash,
+    this.paymentStatus = PaymentStatus.pending,
     required this.subtotal,
     required this.discount,
     required this.shippingFee,
@@ -21,6 +25,8 @@ class CustomerOrder extends Equatable {
   final String checkoutId;
   final String storeName;
   final OrderStatus status;
+  final PaymentMethod paymentMethod;
+  final PaymentStatus paymentStatus;
   final double subtotal;
   final double discount;
   final double shippingFee;
@@ -36,6 +42,8 @@ class CustomerOrder extends Equatable {
         checkoutId,
         storeName,
         status,
+        paymentMethod,
+        paymentStatus,
         subtotal,
         discount,
         shippingFee,

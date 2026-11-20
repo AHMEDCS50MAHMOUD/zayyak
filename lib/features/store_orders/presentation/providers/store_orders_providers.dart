@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/error/failure_exception.dart';
 import 'package:zayyak/core/providers/supabase_provider.dart';
+import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 import 'package:zayyak/features/store_orders/data/datasources/store_orders_remote_datasource.dart';
 import 'package:zayyak/features/store_orders/data/repositories/store_orders_repository_impl.dart';
 import 'package:zayyak/features/store_orders/domain/entities/store_order.dart';
@@ -34,11 +35,31 @@ final updateOrderStatusUseCaseProvider = Provider<UpdateOrderStatus>(
 );
 
 /// Orders received by the signed-in owner's store.
-final storeOrdersProvider = FutureProvider.autoDispose<List<StoreOrder>>(
-  (ref) async {
-    final store = ref.watch(myStoreProvider).value;
-    if (store == null) return const [];
-    final result = await ref.watch(getStoreOrdersUseCaseProvider)(store.id);
-    return result.getOrThrow();
-  },
-);
+final storeOrdersProvider = FutureProvider.autoDispose<List<StoreOrder>>((
+  ref,
+) async {
+  final store = ref.watch(myStoreProvider).value;
+  if (store == null) return const [];
+  final result = await ref.watch(getStoreOrdersUseCaseProvider)(store.id);
+  return result.getOrThrow();
+});
+
+const storeOrdersPageSize = 25;
+
+final storeOrdersPageProvider = FutureProvider.autoDispose
+    .family<List<StoreOrder>, ({OrderStatus? status, int offset})>((
+      ref,
+      page,
+    ) async {
+      final store = ref.watch(myStoreProvider).value;
+      if (store == null) return const [];
+      final result = await ref
+          .watch(storeOrdersReaderProvider)
+          .getStoreOrdersPage(
+            store.id,
+            status: page.status,
+            offset: page.offset,
+            limit: storeOrdersPageSize,
+          );
+      return result.getOrThrow();
+    });

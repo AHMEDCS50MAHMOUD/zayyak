@@ -1,6 +1,8 @@
 import 'package:zayyak/features/orders/domain/entities/customer_order.dart';
 import 'package:zayyak/features/orders/domain/entities/order_line.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_status.dart';
 
 class CustomerOrderModel extends CustomerOrder {
   const CustomerOrderModel({
@@ -8,6 +10,8 @@ class CustomerOrderModel extends CustomerOrder {
     required super.checkoutId,
     required super.storeName,
     required super.status,
+    super.paymentMethod,
+    super.paymentStatus,
     required super.subtotal,
     required super.discount,
     required super.shippingFee,
@@ -26,6 +30,8 @@ class CustomerOrderModel extends CustomerOrder {
       checkoutId: json['checkout_id'] as String,
       storeName: (store is Map ? store['name'] as String? : null) ?? 'متجر',
       status: OrderStatus.fromString(json['status'] as String),
+      paymentMethod: PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
+      paymentStatus: PaymentStatus.fromString(json['payment_status'] as String? ?? 'pending'),
       subtotal: (json['subtotal'] as num).toDouble(),
       discount: (json['discount'] as num).toDouble(),
       shippingFee: (json['shipping_fee'] as num).toDouble(),

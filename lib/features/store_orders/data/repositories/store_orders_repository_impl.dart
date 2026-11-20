@@ -17,12 +17,26 @@ class StoreOrdersRepositoryImpl
       guardCall<List<StoreOrder>>(() => _remote.getStoreOrders(storeId));
 
   @override
+  Future<Either<Failure, List<StoreOrder>>> getStoreOrdersPage(
+    String storeId, {
+    OrderStatus? status,
+    required int offset,
+    required int limit,
+  }) => guardCall<List<StoreOrder>>(
+    () => _remote.getStoreOrdersPage(
+      storeId,
+      status: status,
+      offset: offset,
+      limit: limit,
+    ),
+  );
+
+  @override
   Future<Either<Failure, Unit>> setStatus({
     required String orderId,
     required OrderStatus status,
-  }) =>
-      guardCall(() async {
-        await _remote.setStatus(orderId: orderId, status: status.name);
-        return unit;
-      });
+  }) => guardCall(() async {
+    await _remote.setStatus(orderId: orderId, status: status.name);
+    return unit;
+  });
 }
