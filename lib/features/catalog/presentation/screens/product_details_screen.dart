@@ -10,6 +10,7 @@ import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart'
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/domain/entities/product_variant.dart';
 import 'package:zayyak/features/products/presentation/widgets/product_options.dart';
+import 'package:zayyak/features/reviews/presentation/widgets/product_reviews_section.dart';
 import 'package:zayyak/shared/widgets/color_selector.dart';
 import 'package:zayyak/shared/widgets/price_widget.dart';
 import 'package:zayyak/shared/widgets/quantity_selector.dart';
@@ -358,6 +359,13 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                         ),
                       ),
                     ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ProductReviewsSection(
+                    productId: p.id,
+                    productName: p.name,
+                    avgRating: p.avgRating,
+                    reviewCount: p.reviewCount,
+                  ),
                   const SizedBox(height: AppSpacing.xxxl),
                 ],
               ),

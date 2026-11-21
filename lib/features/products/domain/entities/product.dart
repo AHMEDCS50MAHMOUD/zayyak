@@ -13,6 +13,8 @@ class Product extends Equatable {
     this.categoryId,
     this.description,
     this.storeName,
+    this.avgRating = 0,
+    this.reviewCount = 0,
   });
 
   final String id;
@@ -25,6 +27,8 @@ class Product extends Equatable {
   final String? description;
   final double basePrice;
   final bool isActive;
+  final double avgRating;
+  final int reviewCount;
 
   /// color name -> image url
   final Map<String, String> colorImages;
@@ -45,6 +49,8 @@ class Product extends Equatable {
         description,
         basePrice,
         isActive,
+        avgRating,
+        reviewCount,
         colorImages,
         variants,
       ];

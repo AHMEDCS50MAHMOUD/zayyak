@@ -5,6 +5,7 @@ import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
+import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
 import 'package:zayyak/shared/widgets/loading_skeleton.dart';
 import 'package:zayyak/shared/widgets/price_widget.dart';
 
@@ -101,6 +102,14 @@ class ProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   PriceWidget(price: product.basePrice),
+                  if (product.reviewCount > 0) ...[
+                    const SizedBox(height: 2),
+                    StarRating(
+                      rating: product.avgRating,
+                      size: 12,
+                      reviewCount: product.reviewCount,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -185,6 +194,14 @@ class ProductCardHorizontal extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   PriceWidget(price: product.basePrice),
+                  if (product.reviewCount > 0) ...[
+                    const SizedBox(height: 2),
+                    StarRating(
+                      rating: product.avgRating,
+                      size: 12,
+                      reviewCount: product.reviewCount,
+                    ),
+                  ],
                 ],
               ),
             ),

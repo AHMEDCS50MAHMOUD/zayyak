@@ -13,6 +13,8 @@ class ProductModel extends Product {
     super.categoryId,
     super.description,
     super.storeName,
+    super.avgRating,
+    super.reviewCount,
   });
 
   /// Expects a `products` row with embedded `product_variants(*)`
@@ -31,6 +33,8 @@ class ProductModel extends Product {
       description: json['description'] as String?,
       basePrice: (json['base_price'] as num).toDouble(),
       isActive: json['is_active'] as bool,
+      avgRating: (json['avg_rating'] as num?)?.toDouble() ?? 0,
+      reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
       colorImages: {
         for (final e in rawImages.entries) e.key as String: e.value as String,
       },
