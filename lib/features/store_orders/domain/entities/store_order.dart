@@ -9,8 +9,6 @@ class StoreOrder extends Equatable {
   const StoreOrder({
     required this.id,
     required this.status,
-    this.paymentMethod = PaymentMethod.cash,
-    this.paymentStatus = PaymentStatus.pending,
     required this.subtotal,
     required this.discount,
     required this.shippingFee,
@@ -23,12 +21,14 @@ class StoreOrder extends Equatable {
     required this.city,
     required this.lines,
     this.notes,
+    this.paymentMethod = PaymentMethod.cash,
+    this.paymentStatus = PaymentStatus.pending,
+    this.deliveryLat,
+    this.deliveryLng,
   });
 
   final String id;
   final OrderStatus status;
-  final PaymentMethod paymentMethod;
-  final PaymentStatus paymentStatus;
   final double subtotal;
   final double discount;
   final double shippingFee;
@@ -41,6 +41,20 @@ class StoreOrder extends Equatable {
   final String city;
   final String? notes;
   final List<OrderLine> lines;
+  final PaymentMethod paymentMethod;
+  final PaymentStatus paymentStatus;
+
+  /// GPS point of the delivery address (when the customer shared one).
+  final double? deliveryLat;
+  final double? deliveryLng;
+
+  bool get hasDeliveryGps => deliveryLat != null && deliveryLng != null;
+
+  /// Cash orders only; online payments are confirmed by the payment provider.
+  bool get canMarkPaid =>
+      paymentMethod == PaymentMethod.cash &&
+      paymentStatus != PaymentStatus.paid &&
+      status != OrderStatus.cancelled;
 
   int get itemCount => lines.fold(0, (sum, l) => sum + l.quantity);
 
@@ -48,8 +62,6 @@ class StoreOrder extends Equatable {
   List<Object?> get props => [
         id,
         status,
-        paymentMethod,
-        paymentStatus,
         subtotal,
         discount,
         shippingFee,
@@ -62,5 +74,9 @@ class StoreOrder extends Equatable {
         city,
         notes,
         lines,
+        paymentMethod,
+        paymentStatus,
+        deliveryLat,
+        deliveryLng,
       ];
 }

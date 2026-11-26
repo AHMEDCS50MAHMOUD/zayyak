@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zayyak/features/orders/data/models/customer_order_model.dart';
 import 'package:zayyak/features/orders/domain/entities/order_line_request.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
 
 abstract interface class OrdersRemoteDataSource {
   Future<String> placeOrder({
@@ -11,6 +12,8 @@ abstract interface class OrdersRemoteDataSource {
     required String address,
     required String city,
     String? notes,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    String? addressId,
   });
 
   Future<List<CustomerOrderModel>> getMyOrders();
@@ -31,9 +34,11 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
     required String address,
     required String city,
     String? notes,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    String? addressId,
   }) async {
     final checkoutId = await _client.rpc<dynamic>(
-      'place_order',
+      'place_order_v2',
       params: {
         'p_items': [
           for (final i in items)
@@ -45,6 +50,8 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
         'p_address': address,
         'p_city': city,
         'p_notes': notes,
+        'p_payment_method': paymentMethod.dbValue,
+        'p_address_id': addressId,
       },
     );
     return checkoutId as String;

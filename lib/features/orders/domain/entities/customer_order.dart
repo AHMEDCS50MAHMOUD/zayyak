@@ -11,28 +11,28 @@ class CustomerOrder extends Equatable {
     required this.checkoutId,
     required this.storeName,
     required this.status,
-    this.paymentMethod = PaymentMethod.cash,
-    this.paymentStatus = PaymentStatus.pending,
     required this.subtotal,
     required this.discount,
     required this.shippingFee,
     required this.total,
     required this.createdAt,
     required this.lines,
+    this.paymentMethod = PaymentMethod.cash,
+    this.paymentStatus = PaymentStatus.pending,
   });
 
   final String id;
   final String checkoutId;
   final String storeName;
   final OrderStatus status;
-  final PaymentMethod paymentMethod;
-  final PaymentStatus paymentStatus;
   final double subtotal;
   final double discount;
   final double shippingFee;
   final double total;
   final DateTime createdAt;
   final List<OrderLine> lines;
+  final PaymentMethod paymentMethod;
+  final PaymentStatus paymentStatus;
 
   bool get canCancel => status == OrderStatus.pending;
 
@@ -42,13 +42,13 @@ class CustomerOrder extends Equatable {
         checkoutId,
         storeName,
         status,
-        paymentMethod,
-        paymentStatus,
         subtotal,
         discount,
         shippingFee,
         total,
         createdAt,
         lines,
+        paymentMethod,
+        paymentStatus,
       ];
 }

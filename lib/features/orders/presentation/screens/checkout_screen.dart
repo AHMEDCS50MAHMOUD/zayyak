@@ -6,17 +6,20 @@ import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
-import 'package:zayyak/core/utils/validators.dart';
-import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
-import 'package:zayyak/features/auth/presentation/widgets/auth_input.dart';
+import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
+import 'package:zayyak/features/addresses/presentation/widgets/address_picker.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
+import 'package:zayyak/features/orders/domain/entities/order_line_request.dart';
+import 'package:zayyak/features/orders/domain/usecases/place_order.dart';
 import 'package:zayyak/features/orders/presentation/providers/orders_providers.dart';
 import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
 import 'package:zayyak/features/payments/presentation/widgets/payment_method_selector.dart';
-import 'package:zayyak/core/providers/supabase_provider.dart';
 import 'package:zayyak/shared/widgets/primary_button.dart';
 
+/// Checkout: saved address (with GPS) + payment method + coupon + summary.
+/// Prices, discounts, shipping and stock are decided by the server; the
+/// numbers shown here are an estimate.
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
 
@@ -25,31 +28,23 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
-  final _formKey     = GlobalKey<FormState>();
-  late final TextEditingController _name;
-  late final TextEditingController _phone;
-  final _city        = TextEditingController();
-  final _address     = TextEditingController();
-  final _notes       = TextEditingController();
+  final _notes = TextEditingController();
   final _couponInput = TextEditingController();
-  final _coupons     = <String>[];
+  final _coupons = <String>[];
+  CustomerAddress? _address;
   PaymentMethod _paymentMethod = PaymentMethod.cash;
-  bool _submitting   = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final user = ref.read(authControllerProvider).value;
-    _name  = TextEditingController(text: user?.fullName ?? '');
-    _phone = TextEditingController(text: user?.phone    ?? '');
-  }
+  bool _submitting = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _city, _address, _notes, _couponInput]) {
-      c.dispose();
-    }
+    _notes.dispose();
+    _couponInput.dispose();
     super.dispose();
+  }
+
+  void _toast(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _addCoupon() {
@@ -60,65 +55,68 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final address = _address;
+    if (address == null) {
+      _toast('اختر عنوان التوصيل أو أضف عنواناً جديداً');
+      return;
+    }
     final cart = ref.read(cartProvider);
     if (cart.isEmpty) return;
-    setState(() => _submitting = true);
 
-    // Use place_order_v2 which accepts payment_method
-    final client = ref.read(supabaseClientProvider);
-    try {
-      final checkoutId = await client.rpc<dynamic>(
-        'place_order_v2',
-        params: {
-          'p_items': [
-            for (final i in cart.items)
-              {'variant_id': i.variantId, 'quantity': i.quantity},
-          ],
-          'p_coupon_codes':   _coupons,
-          'p_name':           _name.text.trim(),
-          'p_phone':          _phone.text.trim(),
-          'p_address':        _address.text.trim(),
-          'p_city':           _city.text.trim(),
-          'p_notes':          _notes.text.trim().isEmpty
-              ? null
-              : _notes.text.trim(),
-          'p_payment_method': _paymentMethod.dbValue,
-        },
-      );
-      if (!mounted) return;
-      await ref.read(cartControllerProvider.notifier).clear();
-      ref
-        ..invalidate(myOrdersProvider)
-        ..invalidate(catalogProductsProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم إرسال طلبك بنجاح ✓')),
-      );
-      context.go(AppRoutes.orders);
-    } catch (e) {
-      if (!mounted) return;
+    setState(() => _submitting = true);
+    final result = await ref.read(placeOrderUseCaseProvider)(
+      PlaceOrderParams(
+        items: [
+          for (final i in cart.items)
+            OrderLineRequest(variantId: i.variantId, quantity: i.quantity),
+        ],
+        couponCodes: List.of(_coupons),
+        name: address.fullName,
+        phone: address.phone,
+        address: address.fullDisplay,
+        city: address.city,
+        notes: _notes.text,
+        paymentMethod: _paymentMethod,
+        addressId: address.id,
+      ),
+    );
+    if (!mounted) return;
+
+    final failure = result.match<Failure?>((f) => f, (_) => null);
+    if (failure != null) {
       setState(() => _submitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      _toast(failure.message);
+      return;
     }
+
+    await ref.read(cartControllerProvider.notifier).clear();
+    ref
+      ..invalidate(myOrdersProvider)
+      ..invalidate(catalogProductsProvider);
+    if (!mounted) return;
+    _toast('تم إرسال طلبك بنجاح');
+    context.go(AppRoutes.orders);
   }
 
   @override
   Widget build(BuildContext context) {
-    final cart    = ref.watch(cartProvider);
-    final stores  = ref.watch(catalogStoresProvider).value ?? const [];
-    final feeMap  = {for (final s in stores) s.id: s.shippingFee};
+    final cart = ref.watch(cartProvider);
+    final stores = ref.watch(catalogStoresProvider).value ?? const [];
+    final feeByStore = {for (final s in stores) s.id: s.shippingFee};
     final shipping = cart.byStore.keys
-        .fold<double>(0, (sum, id) => sum + (feeMap[id] ?? 0));
+        .fold<double>(0, (sum, id) => sum + (feeByStore[id] ?? 0));
 
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-          title: const Text('إتمام الطلب'), backgroundColor: AppColors.cream),
+        title: const Text('إتمام الطلب'),
+        backgroundColor: AppColors.cream,
+      ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.md, AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
           MediaQuery.of(context).padding.bottom + AppSpacing.md,
         ),
         decoration: const BoxDecoration(
@@ -126,282 +124,157 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           border: Border(top: BorderSide(color: AppColors.divider, width: .8)),
         ),
         child: PrimaryButton(
-          label:
-              'تأكيد الطلب · ${formatMoney(cart.subtotal + shipping)}',
+          label: 'تأكيد الطلب · ${formatMoney(cart.subtotal + shipping)}',
           onPressed: (_submitting || cart.isEmpty) ? null : _submit,
           loading: _submitting,
         ),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            _SectionCard(
-              title: 'بيانات التوصيل',
-              icon: Icons.location_on_outlined,
+      body: cart.isEmpty
+          ? const Center(child: Text('سلتك فارغة'))
+          : ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                AuthInput(
-                  controller: _name,
-                  label: 'الاسم بالكامل',
-                  textInputAction: TextInputAction.next,
-                  validator: (v) => Validators.required(v, 'الاسم'),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AuthInput(
-                  controller: _phone,
-                  label: 'رقم الموبايل',
-                  keyboardType: TextInputType.phone,
-                  textDirection: TextDirection.ltr,
-                  textInputAction: TextInputAction.next,
-                  validator: Validators.egyptianPhone,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AuthInput(
-                  controller: _city,
-                  label: 'المدينة',
-                  textInputAction: TextInputAction.next,
-                  validator: (v) => Validators.required(v, 'المدينة'),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _address,
-                  maxLines: 2,
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15),
-                  decoration: InputDecoration(
-                    labelText: 'العنوان بالتفصيل',
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(
-                          color: AppColors.taupe, width: 1.5),
-                    ),
-                  ),
-                  validator: (v) => Validators.required(v, 'العنوان'),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _notes,
-                  maxLines: 2,
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 15),
-                  decoration: InputDecoration(
-                    labelText: 'ملاحظات (اختياري)',
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      borderSide: const BorderSide(
-                          color: AppColors.taupe, width: 1.5),
-                    ),
+                _Card(
+                  child: AddressPicker(
+                    selectedId: _address?.id,
+                    onSelected: (a) => setState(() => _address = a),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // ── Payment Method ──────────────────────────────────────────
-            _SectionCard(
-              title: '',
-              icon: Icons.payment_outlined,
-              children: [
-                PaymentMethodSelector(
-                  selected: _paymentMethod,
-                  onChanged: (m) => setState(() => _paymentMethod = m),
+                const SizedBox(height: AppSpacing.md),
+                _Card(
+                  child: PaymentMethodSelector(
+                    selected: _paymentMethod,
+                    onChanged: (m) => setState(() => _paymentMethod = m),
+                  ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // ── Coupon ──────────────────────────────────────────────────
-            _SectionCard(
-              title: 'كود الخصم',
-              icon: Icons.local_offer_outlined,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _couponInput,
-                        textCapitalization: TextCapitalization.characters,
-                        textDirection: TextDirection.ltr,
-                        style: const TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 15,
-                            letterSpacing: 1.5),
-                        onFieldSubmitted: (_) => _addCoupon(),
-                        decoration: InputDecoration(
-                          hintText: 'مثال: SAVE10',
-                          filled: true,
-                          fillColor: AppColors.surface,
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide:
-                                const BorderSide(color: AppColors.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide:
-                                const BorderSide(color: AppColors.border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppSpacing.radiusMd),
-                            borderSide: const BorderSide(
-                                color: AppColors.taupe, width: 1.5),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.md),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    OutlinedButton(
-                      onPressed: _addCoupon,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(72, 52),
-                        side: const BorderSide(color: AppColors.taupe),
-                        foregroundColor: AppColors.taupe,
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusMd),
-                        ),
-                      ),
-                      child: const Text('إضافة',
-                          style: TextStyle(fontFamily: 'Cairo')),
-                    ),
-                  ],
-                ),
-                if (_coupons.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
+                const SizedBox(height: AppSpacing.md),
+                _Card(
+                  title: 'كود الخصم',
+                  icon: Icons.local_offer_outlined,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final code in _coupons)
-                        Chip(
-                          label: Text(code,
-                              style: const TextStyle(
-                                  fontFamily: 'Cairo',
-                                  fontSize: 12,
-                                  letterSpacing: .5)),
-                          backgroundColor:
-                              AppColors.taupe.withValues(alpha: 0.1),
-                          side: BorderSide.none,
-                          onDeleted: () =>
-                              setState(() => _coupons.remove(code)),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // ── Summary ─────────────────────────────────────────────────
-            _SectionCard(
-              title: 'ملخص الطلب',
-              icon: Icons.receipt_long_outlined,
-              children: [
-                for (final entry in cart.byStore.entries) ...[
-                  Row(
-                    children: [
-                      const Icon(Icons.storefront_outlined,
-                          size: 14, color: AppColors.taupe),
-                      const SizedBox(width: 4),
-                      Text(entry.value.first.storeName,
-                          style: const TextStyle(
-                              fontFamily: 'Cairo',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  for (final item in entry.value)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
+                      Row(
                         children: [
                           Expanded(
-                              child: Text(
-                                  '${item.quantity}× ${item.productName} '
-                                  '(${item.color} / ${item.size})',
-                                  style: const TextStyle(
-                                      fontFamily: 'Cairo',
-                                      fontSize: 12,
-                                      color: AppColors.mutedText))),
-                          Text(formatMoney(item.lineTotal),
+                            child: TextField(
+                              controller: _couponInput,
+                              textCapitalization: TextCapitalization.characters,
+                              textDirection: TextDirection.ltr,
+                              onSubmitted: (_) => _addCoupon(),
                               style: const TextStyle(
-                                  fontFamily: 'Cairo', fontSize: 12)),
+                                fontFamily: 'Cairo',
+                                fontSize: 15,
+                                letterSpacing: 1.5,
+                              ),
+                              decoration: const InputDecoration(
+                                hintText: 'مثال: SAVE10',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          OutlinedButton(
+                            onPressed: _addCoupon,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(72, 52),
+                            ),
+                            child: const Text('إضافة'),
+                          ),
                         ],
                       ),
-                    ),
-                  _SummaryRow('شحن', formatMoney(feeMap[entry.key] ?? 0)),
-                  const Divider(height: AppSpacing.lg),
-                ],
-                _SummaryRow('إجمالي المنتجات', formatMoney(cart.subtotal)),
-                _SummaryRow('الشحن', formatMoney(shipping)),
-                const Divider(height: AppSpacing.sm),
-                _SummaryRow(
-                  'الإجمالي',
-                  formatMoney(cart.subtotal + shipping),
-                  bold: true,
+                      if (_coupons.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Wrap(
+                            spacing: AppSpacing.sm,
+                            children: [
+                              for (final code in _coupons)
+                                InputChip(
+                                  label: Text(code),
+                                  onDeleted: () =>
+                                      setState(() => _coupons.remove(code)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'الخصم يُحسب عند تأكيد الطلب ويظهر في صفحة "طلباتي"',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                          color: AppColors.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                _Card(
+                  title: 'ملاحظات للمحل',
+                  icon: Icons.sticky_note_2_outlined,
+                  child: TextField(
+                    controller: _notes,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      hintText: 'اختياري',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _Card(
+                  title: 'ملخص الطلب',
+                  icon: Icons.receipt_long_outlined,
+                  child: Column(
+                    children: [
+                      for (final entry in cart.byStore.entries) ...[
+                        _Row(
+                          '${entry.value.first.storeName} · '
+                          '${entry.value.fold(0, (s, i) => s + i.quantity)} قطعة',
+                          formatMoney(
+                            entry.value.fold(0.0, (s, i) => s + i.lineTotal),
+                          ),
+                        ),
+                        _Row(
+                          'الشحن',
+                          (feeByStore[entry.key] ?? 0) == 0
+                              ? 'مجاني'
+                              : formatMoney(feeByStore[entry.key]!),
+                          muted: true,
+                        ),
+                        const Divider(height: AppSpacing.lg),
+                      ],
+                      _Row(
+                        'الإجمالي المتوقع',
+                        formatMoney(cart.subtotal + shipping),
+                        bold: true,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                const Text(
+                  'سيتواصل معك كل محل لتأكيد الطلب. السعر النهائي يحسبه النظام.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    color: AppColors.mutedText,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
               ],
             ),
-            const SizedBox(height: AppSpacing.xxxl),
-          ],
-        ),
-      ),
     );
   }
 }
 
-Widget _SummaryRow(String label, String value, {bool bold = false}) {
-  final style = bold
-      ? const TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: AppColors.charcoal)
-      : const TextStyle(
-          fontFamily: 'Cairo', fontSize: 13, color: AppColors.mutedText);
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label, style: style), Text(value, style: style)],
-    ),
-  );
-}
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.title, this.icon});
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
+  final Widget child;
+  final String? title;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -415,25 +288,57 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title.isNotEmpty) ...[
+          if (title != null) ...[
             Row(
               children: [
                 Icon(icon, size: 18, color: AppColors.taupe),
                 const SizedBox(width: AppSpacing.sm),
-                Text(title,
-                    style: const TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.charcoal)),
+                Text(
+                  title!,
+                  style: const TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.charcoal,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          ...children,
+          child,
         ],
       ),
     );
   }
 }
 
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.value, {this.bold = false, this.muted = false});
+
+  final String label;
+  final String value;
+  final bool bold;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: bold ? 15 : 13,
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+      color: bold
+          ? AppColors.charcoal
+          : muted
+              ? AppColors.lightText
+              : AppColors.mutedText,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [Text(label, style: style), Text(value, style: style)],
+      ),
+    );
+  }
+}

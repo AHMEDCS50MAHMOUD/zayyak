@@ -52,6 +52,15 @@ Failure _fromPostgrest(PostgrestException e) {
   if (message.contains('coupons_max_uses_positive')) {
     return const ServerFailure('عدد مرات الاستخدام يجب أن يكون 1 أو أكثر');
   }
+  if (message.contains('date range too long')) {
+    return const ServerFailure('الفترة المختارة أطول من سنة، اختر فترة أقصر');
+  }
+  if (message.contains('invalid date range')) {
+    return const ServerFailure('الفترة المختارة غير صحيحة');
+  }
+  if (message.contains('plans_name_key')) {
+    return const ServerFailure('اسم الباقة مستخدم بالفعل');
+  }
   if (e.code == '23505' && message.contains('coupons')) {
     return const ServerFailure('هذا الكود موجود بالفعل في متجرك');
   }

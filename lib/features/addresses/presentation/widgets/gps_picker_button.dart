@@ -1,102 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
+import 'package:zayyak/features/addresses/presentation/screens/map_picker_screen.dart';
 
-/// Button that triggers GPS location fetch.
-/// Uses geolocator package. Add to pubspec:
-///   geolocator: ^13.0.0
-class GpsPickerButton extends StatefulWidget {
+/// Opens the map picker and reports the chosen point.
+class GpsPickerButton extends StatelessWidget {
   const GpsPickerButton({
     required this.lat,
     required this.lng,
     required this.onLocationPicked,
+    required this.onCleared,
     super.key,
   });
 
   final double? lat;
   final double? lng;
   final void Function(double lat, double lng) onLocationPicked;
+  final VoidCallback onCleared;
 
-  @override
-  State<GpsPickerButton> createState() => _GpsPickerButtonState();
-}
+  bool get _hasLocation => lat != null && lng != null;
 
-class _GpsPickerButtonState extends State<GpsPickerButton> {
-  bool _loading = false;
-
-  Future<void> _pick() async {
-    setState(() => _loading = true);
-    try {
-      // Dynamic import to avoid hard dependency at compile-time
-      // Replace with: import 'package:geolocator/geolocator.dart';
-      // when the package is added.
-      final pos = await _getCurrentPosition();
-      widget.onLocationPicked(pos.$1, pos.$2);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تحديد الموقع: ${e.toString()}')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  /// Returns (lat, lng) using geolocator.
-  /// If geolocator is not yet added, this throws clearly.
-  Future<(double, double)> _getCurrentPosition() async {
-    // --- REAL IMPLEMENTATION (uncomment after adding geolocator) ---
-    // bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    // if (!serviceEnabled) throw Exception('خدمة الموقع معطّلة');
-    //
-    // LocationPermission permission = await Geolocator.checkPermission();
-    // if (permission == LocationPermission.denied) {
-    //   permission = await Geolocator.requestPermission();
-    //   if (permission == LocationPermission.denied) {
-    //     throw Exception('لم يتم منح إذن الموقع');
-    //   }
-    // }
-    // if (permission == LocationPermission.deniedForever) {
-    //   throw Exception('إذن الموقع محظور. افتح الإعدادات لتفعيله');
-    // }
-    // final position = await Geolocator.getCurrentPosition(
-    //   desiredAccuracy: LocationAccuracy.high,
-    // );
-    // return (position.latitude, position.longitude);
-    // ----------------------------------------------------------------
-    throw UnimplementedError(
-      'أضف حزمة geolocator في pubspec.yaml ثم فكّ تعليق الكود أعلاه',
+  Future<void> _open(BuildContext context) async {
+    final result = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => MapPickerScreen(initialLat: lat, initialLng: lng),
+      ),
     );
+    if (result != null) onLocationPicked(result.latitude, result.longitude);
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasLocation = widget.lat != null && widget.lng != null;
+    final color = _hasLocation ? AppColors.success : AppColors.mutedText;
 
-    return GestureDetector(
-      onTap: _loading ? null : _pick,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+    return InkWell(
+      onTap: () => _open(context),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: hasLocation
+          color: _hasLocation
               ? AppColors.success.withValues(alpha: 0.08)
               : AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           border: Border.all(
-            color: hasLocation ? AppColors.success : AppColors.border,
-            width: hasLocation ? 1.5 : .8,
+            color: _hasLocation ? AppColors.success : AppColors.border,
+            width: _hasLocation ? 1.5 : .8,
           ),
         ),
         child: Row(
           children: [
             Icon(
-              hasLocation
-                  ? Icons.my_location_rounded
-                  : Icons.location_searching_rounded,
-              color: hasLocation ? AppColors.success : AppColors.mutedText,
-              size: 22,
+              _hasLocation
+                  ? Icons.location_on_rounded
+                  : Icons.add_location_alt_outlined,
+              color: color,
+              size: 24,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -104,21 +64,24 @@ class _GpsPickerButtonState extends State<GpsPickerButton> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    hasLocation ? 'تم تحديد الموقع GPS' : 'تحديد موقعي تلقائياً',
+                    _hasLocation
+                        ? 'تم تحديد الموقع على الخريطة'
+                        : 'حدّد موقعك على الخريطة',
                     style: TextStyle(
                       fontFamily: 'Cairo',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: hasLocation
+                      color: _hasLocation
                           ? AppColors.success
                           : AppColors.charcoal,
                     ),
                   ),
                   Text(
-                    hasLocation
-                        ? '${widget.lat!.toStringAsFixed(5)}, '
-                            '${widget.lng!.toStringAsFixed(5)}'
-                        : 'اختياري — يساعد في توصيل أدق',
+                    _hasLocation
+                        ? '${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}'
+                        : 'اختياري، ويساعد المندوب يوصلك أسرع',
+                    textDirection:
+                        _hasLocation ? TextDirection.ltr : null,
                     style: const TextStyle(
                       fontFamily: 'Cairo',
                       fontSize: 11,
@@ -128,23 +91,12 @@ class _GpsPickerButtonState extends State<GpsPickerButton> {
                 ],
               ),
             ),
-            if (_loading)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.taupe,
-                ),
-              )
-            else if (hasLocation)
-              GestureDetector(
-                onTap: () => widget.onLocationPicked(0, 0),
-                child: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.mutedText,
-                  size: 18,
-                ),
+            if (_hasLocation)
+              IconButton(
+                tooltip: 'إزالة الموقع',
+                icon: const Icon(Icons.close_rounded, size: 18),
+                color: AppColors.mutedText,
+                onPressed: onCleared,
               )
             else
               const Icon(

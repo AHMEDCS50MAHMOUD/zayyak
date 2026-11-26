@@ -26,17 +26,14 @@ class ProductReviewsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reviews   = ref.watch(productReviewsProvider(productId));
+    final reviews = ref.watch(productReviewsProvider(productId));
     final eligibles = ref.watch(myEligibilityProvider).value ?? const [];
     final reviewItems = reviews.value ?? const [];
     final liveReviewCount = reviewItems.length;
     final liveAvgRating = liveReviewCount == 0
         ? avgRating
-        : reviewItems.fold<int>(
-              0,
-              (sum, review) => sum + review.rating,
-            ) /
-            liveReviewCount;
+        : reviewItems.fold<int>(0, (sum, review) => sum + review.rating) /
+              liveReviewCount;
 
     // Check if this customer can review this product
     ReviewEligibility? eligible;
@@ -83,8 +80,8 @@ class ProductReviewsSection extends ConsumerWidget {
                   onPressed: () async {
                     await showSubmitReviewSheet(
                       context,
-                      productId:   productId,
-                      orderId:     eligible!.orderId,
+                      productId: productId,
+                      orderId: eligible!.orderId,
                       productName: productName,
                     );
                   },
@@ -93,10 +90,15 @@ class ProductReviewsSection extends ConsumerWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.taupe,
                     side: const BorderSide(color: AppColors.taupe),
+                    minimumSize: const Size(128, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
                     textStyle: const TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600),
+                      fontFamily: 'Cairo',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     ),
@@ -119,18 +121,24 @@ class ProductReviewsSection extends ConsumerWidget {
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(e.toString(),
-                style: const TextStyle(color: AppColors.error)),
+            child: Text(
+              e.toString(),
+              style: const TextStyle(color: AppColors.error),
+            ),
           ),
           data: (items) {
             if (items.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 child: Text(
                   'لا توجد تقييمات بعد. كن أول من يقيّم!',
                   style: TextStyle(
-                      fontFamily: 'Cairo', color: AppColors.mutedText),
+                    fontFamily: 'Cairo',
+                    color: AppColors.mutedText,
+                  ),
                 ),
               );
             }

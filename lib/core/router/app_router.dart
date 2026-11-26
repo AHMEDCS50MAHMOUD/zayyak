@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
+import 'package:zayyak/features/addresses/presentation/screens/address_form_screen.dart';
+import 'package:zayyak/features/addresses/presentation/screens/addresses_screen.dart';
 import 'package:zayyak/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:zayyak/features/admin/presentation/screens/admin_plans_screen.dart';
 import 'package:zayyak/features/admin/presentation/screens/admin_stores_screen.dart';
+import 'package:zayyak/features/admin/presentation/screens/admin_subscriptions_screen.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
 import 'package:zayyak/features/auth/presentation/screens/login_screen.dart';
 import 'package:zayyak/features/auth/presentation/screens/register_screen.dart';
@@ -12,18 +17,17 @@ import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
 import 'package:zayyak/features/coupons/domain/entities/coupon.dart';
-import 'package:zayyak/features/admin/presentation/screens/admin_subscriptions_screen.dart';
-import 'package:zayyak/features/subscriptions/presentation/screens/store_subscription_screen.dart';
 import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.dart';
 import 'package:zayyak/features/coupons/presentation/screens/coupons_screen.dart';
-import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
-import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
+import 'package:zayyak/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:zayyak/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:zayyak/features/onboarding/presentation/screens/onboarding_screen.dart';
-import 'package:zayyak/features/profile/presentation/screens/profile_screen.dart';
+import 'package:zayyak/features/orders/presentation/screens/checkout_screen.dart';
+import 'package:zayyak/features/orders/presentation/screens/my_orders_screen.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/products/presentation/screens/product_form_screen.dart';
 import 'package:zayyak/features/products/presentation/screens/store_products_screen.dart';
+import 'package:zayyak/features/profile/presentation/screens/profile_screen.dart';
 import 'package:zayyak/features/reports/presentation/screens/reports_screen.dart';
 import 'package:zayyak/features/store_orders/presentation/screens/store_orders_screen.dart';
 import 'package:zayyak/features/stores/domain/entities/store.dart';
@@ -31,6 +35,7 @@ import 'package:zayyak/features/stores/presentation/providers/my_store_controlle
 import 'package:zayyak/features/stores/presentation/screens/register_store_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_dashboard_screen.dart';
 import 'package:zayyak/features/stores/presentation/screens/store_pending_screen.dart';
+import 'package:zayyak/features/subscriptions/presentation/screens/store_subscription_screen.dart';
 import 'package:zayyak/shared/widgets/app_shell.dart';
 
 abstract final class AppRoutes {
@@ -43,6 +48,8 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const admin = '/admin';
   static const adminStores = '/admin/stores';
+  static const adminPlans = '/admin/plans';
+  static const adminSubscriptions = '/admin/subscriptions';
   static const store = '/store';
   static const storeRegister = '/store/register';
   static const storePending = '/store/pending';
@@ -52,13 +59,15 @@ abstract final class AppRoutes {
   static const storeReports = '/store/reports';
   static const storeCoupons = '/store/coupons';
   static const storeCouponForm = '/store/coupons/form';
+  static const storeSubscription = '/store/subscription';
   static const product = '/product';
   static const shop = '/shop';
   static const cart = '/cart';
   static const checkout = '/checkout';
   static const orders = '/orders';
-  static const storeSubscription  = '/store/subscription';
-  static const adminSubscriptions = '/admin/subscriptions';
+  static const addresses = '/addresses';
+  static const addressForm = '/addresses/form';
+  static const notifications = '/notifications';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -104,6 +113,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? null
             : AppRoutes.storeRegister;
       }
+
+      // Open to every store owner whatever the state of the store. A store that
+      // was suspended because its subscription expired must still be able to
+      // see why and how to renew, and to read its notifications.
+      if (location == AppRoutes.storeSubscription ||
+          location == AppRoutes.notifications) {
+        return null;
+      }
+
       if (!store.isActive) {
         return location == AppRoutes.storePending
             ? null
@@ -138,11 +156,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.onboarding,
         builder: (context, state) => const OnboardingScreen(),
       ),
-      // routes
-      GoRoute(path: AppRoutes.storeSubscription,
-          builder: (c, s) => const StoreSubscriptionScreen()),
-      GoRoute(path: AppRoutes.adminSubscriptions,
-          builder: (c, s) => const AdminSubscriptionsScreen()),
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const Scaffold(
@@ -189,14 +202,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.product,
         redirect: (context, state) =>
-            state.extra is Product ? null : AppRoutes.home,
+        state.extra is Product ? null : AppRoutes.home,
         builder: (context, state) =>
             ProductDetailsScreen(product: state.extra! as Product),
       ),
       GoRoute(
         path: AppRoutes.shop,
         redirect: (context, state) =>
-            state.extra is Store ? null : AppRoutes.home,
+        state.extra is Store ? null : AppRoutes.home,
         builder: (context, state) =>
             StorePageScreen(store: state.extra! as Store),
       ),
@@ -205,12 +218,34 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const CheckoutScreen(),
       ),
       GoRoute(
+        path: AppRoutes.addresses,
+        builder: (context, state) => const AddressesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addressForm,
+        builder: (context, state) =>
+            AddressFormScreen(address: state.extra as CustomerAddress?),
+      ),
+      // Shared by every role (customer, store owner, admin): no bottom bar.
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.admin,
         builder: (context, state) => const AdminDashboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.adminStores,
         builder: (context, state) => const AdminStoresScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPlans,
+        builder: (context, state) => const AdminPlansScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminSubscriptions,
+        builder: (context, state) => const AdminSubscriptionsScreen(),
       ),
       GoRoute(
         path: AppRoutes.store,
@@ -241,6 +276,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.storeCouponForm,
         builder: (context, state) =>
             CouponFormScreen(coupon: state.extra as Coupon?),
+      ),
+      GoRoute(
+        path: AppRoutes.storeSubscription,
+        builder: (context, state) => const StoreSubscriptionScreen(),
       ),
       GoRoute(
         path: AppRoutes.storeRegister,

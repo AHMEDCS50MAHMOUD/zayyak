@@ -8,8 +8,6 @@ class StoreOrderModel extends StoreOrder {
   const StoreOrderModel({
     required super.id,
     required super.status,
-    super.paymentMethod,
-    super.paymentStatus,
     required super.subtotal,
     required super.discount,
     required super.shippingFee,
@@ -22,6 +20,10 @@ class StoreOrderModel extends StoreOrder {
     required super.city,
     required super.lines,
     super.notes,
+    super.paymentMethod,
+    super.paymentStatus,
+    super.deliveryLat,
+    super.deliveryLng,
   });
 
   /// Expects an `orders` row with embedded `order_items(*)`.
@@ -31,8 +33,6 @@ class StoreOrderModel extends StoreOrder {
     return StoreOrderModel(
       id: json['id'] as String,
       status: OrderStatus.fromString(json['status'] as String),
-      paymentMethod: PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
-      paymentStatus: PaymentStatus.fromString(json['payment_status'] as String? ?? 'pending'),
       subtotal: (json['subtotal'] as num).toDouble(),
       discount: (json['discount'] as num).toDouble(),
       shippingFee: (json['shipping_fee'] as num).toDouble(),
@@ -44,6 +44,13 @@ class StoreOrderModel extends StoreOrder {
       address: json['shipping_address'] as String,
       city: json['shipping_city'] as String,
       notes: json['notes'] as String?,
+      paymentMethod:
+          PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
+      paymentStatus: PaymentStatus.fromString(
+        json['payment_status'] as String? ?? 'pending',
+      ),
+      deliveryLat: (json['delivery_lat'] as num?)?.toDouble(),
+      deliveryLng: (json['delivery_lng'] as num?)?.toDouble(),
       lines: [
         for (final l in rawLines)
           OrderLine(

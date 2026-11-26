@@ -14,7 +14,6 @@ class ProductReviewModel extends ProductReview {
   });
 
   factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
-    final profile = json['profiles'];
     return ProductReviewModel(
       id:           json['id'] as String,
       productId:    json['product_id'] as String,
@@ -24,7 +23,7 @@ class ProductReviewModel extends ProductReview {
       comment:      json['comment'] as String?,
       isVisible:    json['is_visible'] as bool,
       createdAt:    DateTime.parse(json['created_at'] as String).toLocal(),
-      customerName: profile is Map ? profile['full_name'] as String? : null,
+      customerName: json['reviewer_name'] as String?,
     );
   }
 }

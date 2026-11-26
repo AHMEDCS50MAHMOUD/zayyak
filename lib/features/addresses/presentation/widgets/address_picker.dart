@@ -11,11 +11,7 @@ import 'package:zayyak/features/addresses/presentation/widgets/address_tile.dart
 /// Used in Checkout to let the customer pick a saved address.
 /// Returns the selected address via [onSelected].
 class AddressPicker extends ConsumerStatefulWidget {
-  const AddressPicker({
-    required this.onSelected,
-    this.selectedId,
-    super.key,
-  });
+  const AddressPicker({required this.onSelected, this.selectedId, super.key});
 
   final String? selectedId;
   final ValueChanged<CustomerAddress?> onSelected;
@@ -39,8 +35,10 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
 
     // Auto-select default address if nothing is selected yet
     if (_selectedId == null && addresses.isNotEmpty) {
-      final def = addresses.firstWhere((a) => a.isDefault,
-          orElse: () => addresses.first);
+      final def = addresses.firstWhere(
+        (a) => a.isDefault,
+        orElse: () => addresses.first,
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           setState(() => _selectedId = def.id);
@@ -66,16 +64,19 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
             ),
             TextButton.icon(
               onPressed: () async {
-                await context.push('/address-form');
+                await context.push(AppRoutes.addressForm);
                 if (!mounted) return;
                 ref.invalidate(myAddressesProvider);
               },
               icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('إضافة',
-                  style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13)),
+              label: const Text(
+                'إضافة',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
               style: TextButton.styleFrom(foregroundColor: AppColors.taupe),
             ),
           ],
@@ -84,7 +85,7 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
         if (addresses.isEmpty)
           GestureDetector(
             onTap: () async {
-              await context.push('/address-form');
+              await context.push(AppRoutes.addressForm);
               if (!mounted) return;
               ref.invalidate(myAddressesProvider);
             },
@@ -98,31 +99,39 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.add_location_alt_outlined,
-                      color: AppColors.taupe, size: 22),
+                  Icon(
+                    Icons.add_location_alt_outlined,
+                    color: AppColors.taupe,
+                    size: 22,
+                  ),
                   SizedBox(width: 10),
-                  Text('أضف عنواناً للتوصيل',
-                      style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 14,
-                          color: AppColors.taupe,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    'أضف عنواناً للتوصيل',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 14,
+                      color: AppColors.taupe,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
           )
         else
-          ...addresses.map((addr) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: AddressTile(
-                  address: addr,
-                  isSelected: _selectedId == addr.id,
-                  onTap: () {
-                    setState(() => _selectedId = addr.id);
-                    widget.onSelected(addr);
-                  },
-                ),
-              )),
+          ...addresses.map(
+            (addr) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AddressTile(
+                address: addr,
+                isSelected: _selectedId == addr.id,
+                onTap: () {
+                  setState(() => _selectedId = addr.id);
+                  widget.onSelected(addr);
+                },
+              ),
+            ),
+          ),
       ],
     );
   }

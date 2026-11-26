@@ -25,14 +25,17 @@ class AddressesScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.charcoal,
         foregroundColor: AppColors.white,
-        onPressed: () => context.push('/address-form'),
+        onPressed: () => context.push(AppRoutes.addressForm),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('عنوان جديد',
-            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+        label: const Text(
+          'عنوان جديد',
+          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600),
+        ),
       ),
       body: addresses.when(
         loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.taupe)),
+          child: CircularProgressIndicator(color: AppColors.taupe),
+        ),
         error: (e, _) => EmptyState(
           icon: Icons.wifi_off_outlined,
           title: 'تعذر التحميل',
@@ -46,12 +49,16 @@ class AddressesScreen extends ConsumerWidget {
               title: 'لا توجد عناوين بعد',
               subtitle: 'أضف عنوانك لتسريع الطلب في المرة القادمة',
               actionLabel: 'إضافة عنوان',
-              onAction: () => context.push('/address-form'),
+              onAction: () => context.push(AppRoutes.addressForm),
             );
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md, AppSpacing.md, AppSpacing.md, 100),
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              100,
+            ),
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) {
@@ -59,10 +66,7 @@ class AddressesScreen extends ConsumerWidget {
               return AddressTile(
                 address: addr,
                 onTap: () {},
-                onEdit: () => context.push(
-                  '/address-form',
-                  extra: addr,
-                ),
+                onEdit: () => context.push(AppRoutes.addressForm, extra: addr),
                 onDelete: () => _delete(context, ref, addr),
                 onSetDefault: () => _setDefault(ref, addr.id),
               );
@@ -85,25 +89,30 @@ class AddressesScreen extends ConsumerWidget {
         content: Text('هل تريد حذف "${addr.label}"؟'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('إلغاء')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('حذف')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('حذف'),
+          ),
         ],
       ),
     );
     if (ok != true || !context.mounted) return;
-    final result =
-        await ref.read(addressesRepositoryProvider).deleteAddress(addr.id);
+    final result = await ref
+        .read(addressesRepositoryProvider)
+        .deleteAddress(addr.id);
     if (!context.mounted) return;
     result.match(
-      (f) => ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(f.message))),
+      (f) => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(f.message))),
       (_) {
         ref.invalidate(myAddressesProvider);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('تم حذف العنوان')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم حذف العنوان')));
       },
     );
   }

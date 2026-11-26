@@ -15,4 +15,11 @@ abstract final class PhoneLinks {
       );
 
   static Uri tel(String phone) => Uri(scheme: 'tel', path: phone);
+
+  /// Opens a GPS point in the maps app (or the browser).
+  static Uri maps(double lat, double lng) => Uri.https(
+        'www.google.com',
+        '/maps/search/',
+        {'api': '1', 'query': '$lat,$lng'},
+      );
 }

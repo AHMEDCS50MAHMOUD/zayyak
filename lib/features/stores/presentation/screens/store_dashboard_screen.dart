@@ -6,21 +6,25 @@ import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
+import 'package:zayyak/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 import 'package:zayyak/features/reports/presentation/providers/reports_providers.dart';
 import 'package:zayyak/features/store_orders/presentation/providers/store_orders_providers.dart';
 import 'package:zayyak/features/stores/presentation/providers/my_store_controller.dart';
+import 'package:zayyak/features/subscriptions/presentation/widgets/subscription_banner.dart';
 
 class StoreDashboardScreen extends ConsumerWidget {
   const StoreDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final store   = ref.watch(myStoreProvider).value;
-    final orders  = ref.watch(storeOrdersProvider).value ?? const [];
-    final report  = ref.watch(salesReportProvider(30)).value;
+    final store = ref.watch(myStoreProvider).value;
+    final orders = ref.watch(storeOrdersProvider).value ?? const [];
+    final report = ref.watch(salesReportProvider(30)).value;
     final pending = orders.where((o) => o.status == OrderStatus.pending).length;
-    final confirmed = orders.where((o) => o.status == OrderStatus.confirmed).length;
+    final confirmed = orders
+        .where((o) => o.status == OrderStatus.confirmed)
+        .length;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -35,9 +39,7 @@ class StoreDashboardScreen extends ConsumerWidget {
                 AppSpacing.lg,
                 AppSpacing.xl,
               ),
-              decoration: const BoxDecoration(
-                color: AppColors.darkSection,
-              ),
+              decoration: const BoxDecoration(color: AppColors.darkSection),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -70,12 +72,25 @@ class StoreDashboardScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.logout_rounded,
-                            color: AppColors.lightText, size: 22),
-                        tooltip: 'تسجيل الخروج',
-                        onPressed: () =>
-                            ref.read(authControllerProvider.notifier).signOut(),
+                      IconButtonTheme(
+                        data: IconButtonThemeData(
+                          style: IconButton.styleFrom(
+                            foregroundColor: AppColors.lightText,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const NotificationBell(),
+                            IconButton(
+                              icon: const Icon(Icons.logout_rounded, size: 22),
+                              tooltip: 'تسجيل الخروج',
+                              onPressed: () => ref
+                                  .read(authControllerProvider.notifier)
+                                  .signOut(),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -111,6 +126,16 @@ class StoreDashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                const SubscriptionBanner(),
+                const SizedBox(height: AppSpacing.sm),
+                _DashTile(
+                  icon: Icons.subscriptions_outlined,
+                  color: const Color(0xFF4A6C8C),
+                  title: 'الاشتراك',
+                  subtitle: 'الباقة وتاريخ الانتهاء وسجل المدفوعات',
+                  onTap: () => context.push(AppRoutes.storeSubscription),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 _DashTile(
                   icon: Icons.receipt_long_rounded,
                   color: const Color(0xFF4A6C8C),
@@ -118,8 +143,8 @@ class StoreDashboardScreen extends ConsumerWidget {
                   subtitle: pending > 0
                       ? '$pending طلب جديد بانتظار التأكيد'
                       : confirmed > 0
-                          ? '$confirmed طلب تم تأكيده'
-                          : 'لا توجد طلبات جديدة',
+                      ? '$confirmed طلب تم تأكيده'
+                      : 'لا توجد طلبات جديدة',
                   badge: pending,
                   onTap: () => context.push(AppRoutes.storeOrders),
                 ),

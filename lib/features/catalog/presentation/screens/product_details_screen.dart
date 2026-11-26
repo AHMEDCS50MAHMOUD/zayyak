@@ -39,8 +39,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       ProductOptions.sortColors(p.variants.map((v) => v.color));
 
   List<String> get _sizesForColor => ProductOptions.sortSizes(
-        p.variants.where((v) => v.color == _color).map((v) => v.size),
-      );
+    p.variants.where((v) => v.color == _color).map((v) => v.size),
+  );
 
   Set<String> get _inStockColors => p.variants
       .where((v) => v.stock > 0)
@@ -101,20 +101,20 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   Future<void> _addToCart(ProductVariant variant) async {
     final price = variant.priceOverride ?? p.basePrice;
     await ref.read(cartControllerProvider.notifier).add(
-          CartItem(
-            variantId: variant.id!,
-            productId: p.id,
-            storeId: p.storeId,
-            storeName: p.storeName ?? 'متجر',
-            productName: p.name,
-            size: variant.size,
-            color: variant.color,
-            unitPrice: price,
-            quantity: _quantity,
-            maxQuantity: variant.stock,
-            imageUrl: p.colorImages[variant.color] ?? p.coverImage,
-          ),
-        );
+      CartItem(
+        variantId: variant.id!,
+        productId: p.id,
+        storeId: p.storeId,
+        storeName: p.storeName ?? 'متجر',
+        productName: p.name,
+        size: variant.size,
+        color: variant.color,
+        unitPrice: price,
+        quantity: _quantity,
+        maxQuantity: variant.stock,
+        imageUrl: p.colorImages[variant.color] ?? p.coverImage,
+      ),
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -122,6 +122,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         action: SnackBarAction(
           label: 'عرض السلة',
           textColor: AppColors.taupeLight,
+          // go(), not push(): the cart is a tab inside the ShellRoute, and
+          // pushing it over a page that already sits on that shell makes the
+          // Navigator see two pages with the same key (and crash).
           onPressed: () => context.go(AppRoutes.cart),
         ),
       ),
@@ -191,11 +194,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       return url == null
                           ? const ColoredBox(color: AppColors.surface)
                           : CachedNetworkImage(
-                              imageUrl: url,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, __, ___) =>
-                                  const ColoredBox(color: AppColors.surface),
-                            );
+                        imageUrl: url,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) =>
+                        const ColoredBox(color: AppColors.surface),
+                      );
                     },
                   ),
                   // Dots
@@ -360,17 +363,19 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       ),
                     ),
                   const SizedBox(height: AppSpacing.lg),
-                  ProductReviewsSection(
-                    productId: p.id,
-                    productName: p.name,
-                    avgRating: p.avgRating,
-                    reviewCount: p.reviewCount,
-                  ),
-                  const SizedBox(height: AppSpacing.xxxl),
                 ],
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: ProductReviewsSection(
+              productId: p.id,
+              productName: p.name,
+              avgRating: p.avgRating,
+              reviewCount: p.reviewCount,
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxxl)),
         ],
       ),
     );

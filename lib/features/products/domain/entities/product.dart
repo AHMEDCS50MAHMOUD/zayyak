@@ -22,13 +22,15 @@ class Product extends Equatable {
 
   /// Filled when the product is loaded for customers.
   final String? storeName;
+
+  /// Average of the visible reviews (0 when there are none).
+  final double avgRating;
+  final int reviewCount;
   final String? categoryId;
   final String name;
   final String? description;
   final double basePrice;
   final bool isActive;
-  final double avgRating;
-  final int reviewCount;
 
   /// color name -> image url
   final Map<String, String> colorImages;
@@ -44,13 +46,13 @@ class Product extends Equatable {
         id,
         storeId,
         storeName,
+        avgRating,
+        reviewCount,
         categoryId,
         name,
         description,
         basePrice,
         isActive,
-        avgRating,
-        reviewCount,
         colorImages,
         variants,
       ];

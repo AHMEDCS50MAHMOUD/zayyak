@@ -12,11 +12,36 @@ class AppShell extends ConsumerWidget {
   final Widget child;
 
   static const _tabs = [
-    _Tab(icon: Icons.home_outlined,         activeIcon: Icons.home_rounded,     label: 'الرئيسية',  route: AppRoutes.home),
-    _Tab(icon: Icons.explore_outlined,      activeIcon: Icons.explore_rounded,  label: 'استكشاف',   route: AppRoutes.explore),
-    _Tab(icon: Icons.shopping_bag_outlined, activeIcon: Icons.shopping_bag_rounded, label: 'سلتي',  route: AppRoutes.cart),
-    _Tab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: 'طلباتي', route: AppRoutes.orders),
-    _Tab(icon: Icons.person_outline_rounded,activeIcon: Icons.person_rounded,  label: 'حسابي',    route: AppRoutes.profile),
+    _Tab(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'الرئيسية',
+      route: AppRoutes.home,
+    ),
+    _Tab(
+      icon: Icons.explore_outlined,
+      activeIcon: Icons.explore_rounded,
+      label: 'استكشاف',
+      route: AppRoutes.explore,
+    ),
+    _Tab(
+      icon: Icons.shopping_bag_outlined,
+      activeIcon: Icons.shopping_bag_rounded,
+      label: 'سلتي',
+      route: AppRoutes.cart,
+    ),
+    _Tab(
+      icon: Icons.receipt_long_outlined,
+      activeIcon: Icons.receipt_long_rounded,
+      label: 'طلباتي',
+      route: AppRoutes.orders,
+    ),
+    _Tab(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: 'حسابي',
+      route: AppRoutes.profile,
+    ),
   ];
 
   int _currentIndex(String location) {
@@ -49,7 +74,8 @@ class AppShell extends ConsumerWidget {
                     child: _NavItem(
                       tab: _tabs[i],
                       isSelected: i == currentIndex,
-                      badge: _tabs[i].route == AppRoutes.cart && cart.itemCount > 0
+                      badge:
+                          _tabs[i].route == AppRoutes.cart && cart.itemCount > 0
                           ? cart.itemCount
                           : 0,
                       onTap: () {

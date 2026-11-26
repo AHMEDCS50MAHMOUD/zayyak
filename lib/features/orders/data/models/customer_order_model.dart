@@ -10,14 +10,14 @@ class CustomerOrderModel extends CustomerOrder {
     required super.checkoutId,
     required super.storeName,
     required super.status,
-    super.paymentMethod,
-    super.paymentStatus,
     required super.subtotal,
     required super.discount,
     required super.shippingFee,
     required super.total,
     required super.createdAt,
     required super.lines,
+    super.paymentMethod,
+    super.paymentStatus,
   });
 
   /// Expects an `orders` row with embedded `stores(name)` and `order_items(*)`.
@@ -30,13 +30,16 @@ class CustomerOrderModel extends CustomerOrder {
       checkoutId: json['checkout_id'] as String,
       storeName: (store is Map ? store['name'] as String? : null) ?? 'متجر',
       status: OrderStatus.fromString(json['status'] as String),
-      paymentMethod: PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
-      paymentStatus: PaymentStatus.fromString(json['payment_status'] as String? ?? 'pending'),
       subtotal: (json['subtotal'] as num).toDouble(),
       discount: (json['discount'] as num).toDouble(),
       shippingFee: (json['shipping_fee'] as num).toDouble(),
       total: (json['total'] as num).toDouble(),
       createdAt: DateTime.parse(json['created_at'] as String),
+      paymentMethod:
+          PaymentMethod.fromString(json['payment_method'] as String? ?? 'cash'),
+      paymentStatus: PaymentStatus.fromString(
+        json['payment_status'] as String? ?? 'pending',
+      ),
       lines: [
         for (final l in rawLines)
           OrderLine(

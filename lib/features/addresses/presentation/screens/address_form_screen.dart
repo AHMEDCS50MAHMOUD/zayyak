@@ -152,6 +152,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               lng: _lng,
               onLocationPicked: (lat, lng) =>
                   setState(() { _lat = lat; _lng = lng; }),
+              onCleared: () => setState(() { _lat = null; _lng = null; }),
             ),
             const SizedBox(height: AppSpacing.lg),
 

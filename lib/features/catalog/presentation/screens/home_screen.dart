@@ -9,6 +9,7 @@ import 'package:zayyak/features/catalog/domain/entities/catalog_query.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:zayyak/features/catalog/presentation/widgets/product_card.dart';
 import 'package:zayyak/features/catalog/presentation/widgets/store_card.dart';
+import 'package:zayyak/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:zayyak/features/products/presentation/providers/product_providers.dart';
 import 'package:zayyak/shared/widgets/loading_skeleton.dart';
 import 'package:zayyak/shared/widgets/section_header.dart';
@@ -37,9 +38,7 @@ class HomeScreen extends ConsumerWidget {
           child: CustomScrollView(
             slivers: [
               // ── App bar ──────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: _HomeAppBar(greeting: greeting),
-              ),
+              SliverToBoxAdapter(child: _HomeAppBar(greeting: greeting)),
 
               // ── Promo banner ─────────────────────────────────────────
               const SliverToBoxAdapter(child: _PromoBanner()),
@@ -56,9 +55,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               SliverToBoxAdapter(
-                child: _ProductsCarousel(
-                  query: const CatalogQuery(limit: 10),
-                ),
+                child: _ProductsCarousel(query: const CatalogQuery(limit: 10)),
               ),
 
               // ── Featured stores ──────────────────────────────────────
@@ -92,8 +89,8 @@ class HomeScreen extends ConsumerWidget {
     final salut = hour < 12
         ? 'صباح الخير'
         : hour < 18
-            ? 'مساء الخير'
-            : 'مساء النور';
+        ? 'مساء الخير'
+        : 'مساء النور';
     return name == null ? 'أهلاً بك' : '$salut، ${name.split(' ').first}';
   }
 }
@@ -142,6 +139,7 @@ class _HomeAppBar extends StatelessWidget {
               ],
             ),
           ),
+          const NotificationBell(),
           IconButton(
             onPressed: () => context.go(AppRoutes.explore),
             icon: const Icon(Icons.search_rounded),
@@ -216,8 +214,9 @@ class _PromoBanner extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.taupe.withValues(alpha: 0.3),
-                    borderRadius:
-                        BorderRadius.circular(AppSpacing.radiusCircle),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.radiusCircle,
+                    ),
                   ),
                   child: const Text(
                     'كولكشن جديد',
@@ -264,11 +263,11 @@ class _CategoriesRow extends ConsumerWidget {
   const _CategoriesRow();
 
   static const _icons = <String, IconData>{
-    'رجالي':       Icons.man_outlined,
-    'حريمي':       Icons.woman_outlined,
-    'أطفال':       Icons.child_care_outlined,
-    'أحذية':       Icons.hiking_outlined,
-    'إكسسوارات':  Icons.watch_outlined,
+    'رجالي': Icons.man_outlined,
+    'حريمي': Icons.woman_outlined,
+    'أطفال': Icons.child_care_outlined,
+    'أحذية': Icons.hiking_outlined,
+    'إكسسوارات': Icons.watch_outlined,
   };
 
   @override
@@ -288,9 +287,7 @@ class _CategoriesRow extends ConsumerWidget {
         itemBuilder: (context, index) {
           final cat = cats[index];
           return GestureDetector(
-            onTap: () => context.go(
-              '${AppRoutes.explore}?category=${cat.id}',
-            ),
+            onTap: () => context.go('${AppRoutes.explore}?category=${cat.id}'),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -345,10 +342,8 @@ class _ProductsCarousel extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           itemCount: 4,
           separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-          itemBuilder: (_, __) => const SizedBox(
-            width: 160,
-            child: ProductCardSkeleton(),
-          ),
+          itemBuilder: (_, __) =>
+              const SizedBox(width: 160, child: ProductCardSkeleton()),
         ),
         error: (_, __) => const SizedBox.shrink(),
         data: (items) {
@@ -403,8 +398,7 @@ class _StoresCarousel extends ConsumerWidget {
             ),
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-            itemBuilder: (context, index) =>
-                StoreCard(store: items[index]),
+            itemBuilder: (context, index) => StoreCard(store: items[index]),
           );
         },
       ),
@@ -419,8 +413,9 @@ class _AllProductsGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final products =
-        ref.watch(catalogProductsProvider(const CatalogQuery(limit: 20)));
+    final products = ref.watch(
+      catalogProductsProvider(const CatalogQuery(limit: 20)),
+    );
 
     return products.when(
       loading: () => const ProductsGridSkeleton(),
@@ -439,8 +434,7 @@ class _AllProductsGrid extends ConsumerWidget {
               crossAxisSpacing: AppSpacing.md,
               mainAxisSpacing: AppSpacing.md,
             ),
-            itemBuilder: (context, index) =>
-                ProductCard(product: items[index]),
+            itemBuilder: (context, index) => ProductCard(product: items[index]),
           ),
         );
       },

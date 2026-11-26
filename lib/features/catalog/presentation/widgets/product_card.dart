@@ -102,14 +102,15 @@ class ProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   PriceWidget(price: product.basePrice),
-                  if (product.reviewCount > 0) ...[
-                    const SizedBox(height: 2),
-                    StarRating(
-                      rating: product.avgRating,
-                      size: 12,
-                      reviewCount: product.reviewCount,
+                  if (product.reviewCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: StarRating(
+                        rating: product.avgRating,
+                        size: 12,
+                        reviewCount: product.reviewCount,
+                      ),
                     ),
-                  ],
                 ],
               ),
             ),
@@ -125,15 +126,11 @@ class _ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
-        color: AppColors.surface,
-        child: Center(
-          child: Icon(
-            Icons.image_outlined,
-            size: 32,
-            color: AppColors.border,
-          ),
-        ),
-      );
+    color: AppColors.surface,
+    child: Center(
+      child: Icon(Icons.image_outlined, size: 32, color: AppColors.border),
+    ),
+  );
 }
 
 /// Horizontal variant: wider, used in carousels.
@@ -156,8 +153,7 @@ class ProductCardHorizontal extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 190,
+            Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppSpacing.radiusMd - 1),
@@ -194,14 +190,15 @@ class ProductCardHorizontal extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   PriceWidget(price: product.basePrice),
-                  if (product.reviewCount > 0) ...[
-                    const SizedBox(height: 2),
-                    StarRating(
-                      rating: product.avgRating,
-                      size: 12,
-                      reviewCount: product.reviewCount,
+                  if (product.reviewCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: StarRating(
+                        rating: product.avgRating,
+                        size: 12,
+                        reviewCount: product.reviewCount,
+                      ),
                     ),
-                  ],
                 ],
               ),
             ),

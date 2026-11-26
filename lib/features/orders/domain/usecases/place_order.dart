@@ -4,6 +4,7 @@ import 'package:zayyak/core/error/failures.dart';
 import 'package:zayyak/core/usecase/usecase.dart';
 import 'package:zayyak/features/orders/domain/entities/order_line_request.dart';
 import 'package:zayyak/features/orders/domain/repositories/order_placer.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
 
 class PlaceOrder implements UseCase<String, PlaceOrderParams> {
   const PlaceOrder(this._placer);
@@ -20,6 +21,8 @@ class PlaceOrder implements UseCase<String, PlaceOrderParams> {
       address: params.address.trim(),
       city: params.city.trim(),
       notes: (notes == null || notes.isEmpty) ? null : notes,
+      paymentMethod: params.paymentMethod,
+      addressId: params.addressId,
     );
   }
 }
@@ -33,6 +36,8 @@ class PlaceOrderParams extends Equatable {
     required this.address,
     required this.city,
     this.notes,
+    this.paymentMethod = PaymentMethod.cash,
+    this.addressId,
   });
 
   final List<OrderLineRequest> items;
@@ -43,7 +48,23 @@ class PlaceOrderParams extends Equatable {
   final String city;
   final String? notes;
 
+  /// How the customer will pay (cash on delivery by default).
+  final PaymentMethod paymentMethod;
+
+  /// A saved address: the server then takes the delivery details, the GPS
+  /// point and the address snapshot from it.
+  final String? addressId;
+
   @override
-  List<Object?> get props =>
-      [items, couponCodes, name, phone, address, city, notes];
+  List<Object?> get props => [
+        items,
+        couponCodes,
+        name,
+        phone,
+        address,
+        city,
+        notes,
+        paymentMethod,
+        addressId,
+      ];
 }

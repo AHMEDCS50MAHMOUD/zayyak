@@ -22,7 +22,7 @@ class ReviewsRemoteDataSourceImpl implements ReviewsRemoteDataSource {
   Future<List<ProductReviewModel>> getProductReviews(String productId) async {
     final rows = await _client
         .from('product_reviews')
-        .select('*, profiles(full_name)')
+        .select()
         .eq('product_id', productId)
         .eq('is_visible', true)
         .order('created_at', ascending: false);

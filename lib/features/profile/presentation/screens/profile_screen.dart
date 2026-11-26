@@ -88,14 +88,19 @@ class ProfileScreen extends ConsumerWidget {
           _ProfileSection(
             items: [
               _ProfileItem(
+                icon: Icons.location_on_outlined,
+                label: 'عناويني',
+                onTap: () => context.push(AppRoutes.addresses),
+              ),
+              _ProfileItem(
                 icon: Icons.receipt_long_outlined,
                 label: 'طلباتي',
-                onTap: () => context.push(AppRoutes.orders),
+                onTap: () => context.go(AppRoutes.orders),
               ),
               _ProfileItem(
                 icon: Icons.shopping_cart_outlined,
                 label: 'سلتي',
-                onTap: () => context.push(AppRoutes.cart),
+                onTap: () => context.go(AppRoutes.cart),
               ),
             ],
           ),
@@ -118,7 +123,8 @@ class ProfileScreen extends ConsumerWidget {
                 icon: Icons.logout_rounded,
                 label: 'تسجيل الخروج',
                 color: AppColors.error,
-                onTap: () => ref.read(authControllerProvider.notifier).signOut(),
+                onTap: () =>
+                    ref.read(authControllerProvider.notifier).signOut(),
               ),
             ],
           ),
@@ -157,8 +163,7 @@ class _ProfileSection extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, indent: 56),
+            if (i > 0) const Divider(height: 1, indent: 56),
             items[i],
           ],
         ],

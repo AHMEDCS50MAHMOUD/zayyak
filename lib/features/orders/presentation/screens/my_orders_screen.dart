@@ -5,6 +5,7 @@ import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:zayyak/features/orders/domain/entities/customer_order.dart';
+import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 import 'package:zayyak/features/orders/presentation/providers/orders_providers.dart';
 import 'package:zayyak/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:zayyak/shared/widgets/empty_state.dart';
@@ -177,11 +178,15 @@ class _OrderCardState extends State<_OrderCard> {
                       ),
                     ),
                   const Divider(height: AppSpacing.lg),
-                  _amountRow('المنتجات', _fmt(order.subtotal)),
+                  _AmountRow('المنتجات', _fmt(order.subtotal)),
                   if (order.discount > 0)
-                    _amountRow('الخصم', '- ${_fmt(order.discount)}'),
-                  _amountRow('الشحن', _fmt(order.shippingFee)),
-                  _amountRow('الإجمالي', _fmt(order.total), bold: true),
+                    _AmountRow('الخصم', '- ${_fmt(order.discount)}'),
+                  _AmountRow('الشحن', _fmt(order.shippingFee)),
+                  _AmountRow('الإجمالي', _fmt(order.total), bold: true),
+                  _AmountRow(
+                    'الدفع',
+                    '${order.paymentMethod.label} · ${order.paymentStatus.label}',
+                  ),
                   if (widget.onCancel != null) ...[
                     const SizedBox(height: AppSpacing.md),
                     SizedBox(
@@ -216,7 +221,7 @@ class _OrderCardState extends State<_OrderCard> {
   }
 }
 
-Widget _amountRow(String label, String value, {bool bold = false}) {
+Widget _AmountRow(String label, String value, {bool bold = false}) {
   final style = bold
       ? const TextStyle(fontFamily: 'Cairo', fontSize: 15,
           fontWeight: FontWeight.w700, color: AppColors.charcoal)

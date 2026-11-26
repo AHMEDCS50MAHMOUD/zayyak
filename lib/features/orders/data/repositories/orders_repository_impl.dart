@@ -6,6 +6,7 @@ import 'package:zayyak/features/orders/domain/entities/customer_order.dart';
 import 'package:zayyak/features/orders/domain/entities/order_line_request.dart';
 import 'package:zayyak/features/orders/domain/repositories/customer_orders_repository.dart';
 import 'package:zayyak/features/orders/domain/repositories/order_placer.dart';
+import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
 
 class OrdersRepositoryImpl implements OrderPlacer, CustomerOrdersRepository {
   const OrdersRepositoryImpl(this._remote);
@@ -20,6 +21,8 @@ class OrdersRepositoryImpl implements OrderPlacer, CustomerOrdersRepository {
     required String address,
     required String city,
     String? notes,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    String? addressId,
   }) =>
       guardCall(
         () => _remote.placeOrder(
@@ -30,6 +33,8 @@ class OrdersRepositoryImpl implements OrderPlacer, CustomerOrdersRepository {
           address: address,
           city: city,
           notes: notes,
+          paymentMethod: paymentMethod,
+          addressId: addressId,
         ),
       );
 
