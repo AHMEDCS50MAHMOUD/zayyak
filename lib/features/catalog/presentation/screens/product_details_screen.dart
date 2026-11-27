@@ -12,6 +12,7 @@ import 'package:zayyak/features/products/domain/entities/product_variant.dart';
 import 'package:zayyak/features/products/presentation/widgets/product_options.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/product_reviews_section.dart';
 import 'package:zayyak/shared/widgets/color_selector.dart';
+import 'package:zayyak/shared/widgets/loading_skeleton.dart';
 import 'package:zayyak/shared/widgets/price_widget.dart';
 import 'package:zayyak/shared/widgets/quantity_selector.dart';
 import 'package:zayyak/shared/widgets/size_selector.dart';
@@ -137,10 +138,24 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     final stock = variant?.stock ?? 0;
     final price = variant?.priceOverride ?? p.basePrice;
     final canAdd = variant != null && variant.id != null && stock > 0;
-    final colorUrls = {
-      for (final c in _colors)
-        c: p.colorImages[c] ?? p.coverImage,
-    };
+
+    final galleryUrls = <String>[];
+    for (final c in _colors) {
+      final url = p.colorImages[c] ?? p.coverImage;
+      if (url != null && url.isNotEmpty && !galleryUrls.contains(url)) {
+        galleryUrls.add(url);
+      }
+    }
+    if (galleryUrls.isEmpty) {
+      for (final url in p.colorImages.values) {
+        if (url.isNotEmpty && !galleryUrls.contains(url)) {
+          galleryUrls.add(url);
+        }
+      }
+    }
+    if (galleryUrls.isEmpty && p.coverImage != null && p.coverImage!.isNotEmpty) {
+      galleryUrls.add(p.coverImage!);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.white,
@@ -182,27 +197,40 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
               height: MediaQuery.of(context).size.height * 0.52,
               child: Stack(
                 children: [
-                  PageView.builder(
-                    controller: _imageCtrl,
-                    itemCount: _colors.length,
-                    onPageChanged: (i) => setState(() {
-                      _imagePage = i;
-                      _onColorChanged(_colors[i]);
-                    }),
-                    itemBuilder: (context, index) {
-                      final url = colorUrls[_colors[index]];
-                      return url == null
-                          ? const ColoredBox(color: AppColors.surface)
-                          : CachedNetworkImage(
-                        imageUrl: url,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                        const ColoredBox(color: AppColors.surface),
-                      );
-                    },
-                  ),
+                  if (galleryUrls.isNotEmpty)
+                    PageView.builder(
+                      controller: _imageCtrl,
+                      itemCount: galleryUrls.length,
+                      onPageChanged: (i) {
+                        setState(() {
+                          _imagePage = i;
+                          if (i < _colors.length) {
+                            _onColorChanged(_colors[i]);
+                          }
+                        });
+                      },
+                      itemBuilder: (context, index) {
+                        final url = galleryUrls[index];
+                        return CachedNetworkImage(
+                          imageUrl: url,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => const SkeletonBox(
+                            height: double.infinity,
+                            radius: 0,
+                          ),
+                          errorWidget: (_, __, ___) => Image.network(
+                            url,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const _ImagePlaceholder(),
+                          ),
+                        );
+                      },
+                    )
+                  else
+                    const _ImagePlaceholder(),
                   // Dots
-                  if (_colors.length > 1)
+                  if (galleryUrls.length > 1)
                     Positioned(
                       bottom: AppSpacing.md,
                       left: 0,
@@ -210,7 +238,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          for (var i = 0; i < _colors.length; i++)
+                          for (var i = 0; i < galleryUrls.length; i++)
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 250),
                               margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -483,4 +511,16 @@ class _BottomBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+        color: AppColors.surface,
+        child: Center(
+          child: Icon(Icons.image_outlined, size: 48, color: AppColors.border),
+        ),
+      );
 }

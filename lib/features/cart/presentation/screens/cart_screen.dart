@@ -152,14 +152,18 @@ class _CartItemCard extends StatelessWidget {
             child: SizedBox(
               width: 80,
               height: 95,
-              child: item.imageUrl != null
+              child: item.imageUrl != null && item.imageUrl!.isNotEmpty
                   ? CachedNetworkImage(
                       imageUrl: item.imageUrl!,
                       fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          const ColoredBox(color: AppColors.surface),
+                      errorWidget: (_, __, ___) => Image.network(
+                        item.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            const _CartItemPlaceholder(),
+                      ),
                     )
-                  : const ColoredBox(color: AppColors.surface),
+                  : const _CartItemPlaceholder(),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -291,4 +295,16 @@ class _CartSummary extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CartItemPlaceholder extends StatelessWidget {
+  const _CartItemPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+        color: AppColors.surface,
+        child: Center(
+          child: Icon(Icons.image_outlined, size: 24, color: AppColors.border),
+        ),
+      );
 }

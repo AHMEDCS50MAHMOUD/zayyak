@@ -38,8 +38,14 @@ class Product extends Equatable {
 
   int get totalStock => variants.fold(0, (sum, v) => sum + v.stock);
 
-  String? get coverImage =>
-      colorImages.values.isEmpty ? null : colorImages.values.first;
+  String? get coverImage {
+    if (colorImages.isEmpty) return null;
+    for (final val in colorImages.values) {
+      final trimmed = val.trim();
+      if (trimmed.isNotEmpty && trimmed != 'null') return trimmed;
+    }
+    return null;
+  }
 
   @override
   List<Object?> get props => [

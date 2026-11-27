@@ -35,10 +35,13 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
 
     // Auto-select default address if nothing is selected yet
     if (_selectedId == null && addresses.isNotEmpty) {
-      final def = addresses.firstWhere(
-        (a) => a.isDefault,
-        orElse: () => addresses.first,
-      );
+      var def = addresses.first;
+      for (final address in addresses) {
+        if (address.isDefault) {
+          def = address;
+          break;
+        }
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           setState(() => _selectedId = def.id);

@@ -277,7 +277,7 @@ class _Thumbnail extends StatelessWidget {
       child: SizedBox(
         width: 72,
         height: 72,
-        child: url == null
+        child: url == null || url!.isEmpty
             ? ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 child: const Icon(Icons.image_outlined),
@@ -285,8 +285,12 @@ class _Thumbnail extends StatelessWidget {
             : CachedNetworkImage(
                 imageUrl: url!,
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) =>
-                    const Icon(Icons.broken_image_outlined),
+                errorWidget: (_, __, ___) => Image.network(
+                  url!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.broken_image_outlined),
+                ),
               ),
       ),
     );

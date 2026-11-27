@@ -46,7 +46,12 @@ class ProductCard extends StatelessWidget {
                           height: double.infinity,
                           radius: 0,
                         ),
-                        errorWidget: (_, __, ___) => const _ImagePlaceholder(),
+                        errorWidget: (_, __, ___) => Image.network(
+                          product.coverImage!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const _ImagePlaceholder(),
+                        ),
                       )
                     else
                       const _ImagePlaceholder(),
@@ -167,7 +172,13 @@ class ProductCardHorizontal extends StatelessWidget {
                           height: double.infinity,
                           radius: 0,
                         ),
-                        errorWidget: (_, __, ___) => const _ImagePlaceholder(),
+                        errorWidget: (_, __, ___) => Image.network(
+                          product.coverImage!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          errorBuilder: (_, __, ___) =>
+                              const _ImagePlaceholder(),
+                        ),
                       )
                     : const _ImagePlaceholder(),
               ),

@@ -135,12 +135,16 @@ class _ImageBox extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (imageUrl != null)
+            if (imageUrl != null && imageUrl!.isNotEmpty)
               CachedNetworkImage(
                 imageUrl: imageUrl!,
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) =>
-                    const Icon(Icons.broken_image_outlined),
+                errorWidget: (_, __, ___) => Image.network(
+                  imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.broken_image_outlined),
+                ),
               )
             else
               const Column(
