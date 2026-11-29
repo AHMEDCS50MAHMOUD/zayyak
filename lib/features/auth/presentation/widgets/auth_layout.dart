@@ -30,19 +30,18 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: size.height * 0.08),
-                  // Logo
-                  const Text(
-                    'Zayyak',
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.taupe,
-                      letterSpacing: .5,
+                  SizedBox(height: size.height * 0.05),
+                  // Logo Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      height: 72,
+                      width: 72,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.md),
                   // Decorative line
                   Container(
                     width: 48,
