@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
 
@@ -63,7 +64,7 @@ class AddressTile extends StatelessWidget {
                       Text(
                         address.label,
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppColors.charcoal,
@@ -81,7 +82,7 @@ class AddressTile extends StatelessWidget {
                           child: const Text(
                             'الافتراضي',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.family,
                               fontSize: 10,
                               color: AppColors.taupe,
                               fontWeight: FontWeight.w600,
@@ -100,7 +101,7 @@ class AddressTile extends StatelessWidget {
                   Text(
                     address.fullDisplay,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       color: AppColors.mutedText,
                       height: 1.5,
@@ -110,7 +111,7 @@ class AddressTile extends StatelessWidget {
                     address.phone,
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
                       color: AppColors.mutedText,
                     ),

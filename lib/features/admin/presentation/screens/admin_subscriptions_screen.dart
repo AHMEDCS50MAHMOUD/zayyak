@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/subscriptions/domain/entities/subscription_info.dart';
@@ -219,7 +220,7 @@ class _AdminSubscriptionsScreenState
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 13,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             color: selected ? AppColors.white : AppColors.charcoal,
@@ -254,7 +255,7 @@ class _SubCard extends StatelessWidget {
                 child: Text(
                   'متجر ${info.storeId}',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.charcoal,
@@ -268,7 +269,7 @@ class _SubCard extends StatelessWidget {
           Text(
             'باقة ${info.planName} · ${formatMoney(info.monthlyPrice)}/شهر',
             style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 12,
                 color: AppColors.mutedText),
           ),
@@ -281,7 +282,7 @@ class _SubCard extends StatelessWidget {
               Text(
                 'ينتهي ${formatDateTime(info.currentPeriodEnd)}',
                 style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 12,
                     color: AppColors.mutedText),
               ),
@@ -290,7 +291,7 @@ class _SubCard extends StatelessWidget {
                 Text(
                   '(${info.daysRemaining.toInt()} يوم)',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: info.expiringSoon
@@ -312,7 +313,7 @@ class _SubCard extends StatelessWidget {
                 foregroundColor: AppColors.taupe,
                 side: const BorderSide(color: AppColors.taupe),
                 textStyle: const TextStyle(
-                    fontFamily: 'Cairo', fontWeight: FontWeight.w600),
+                    fontFamily: AppFonts.family, fontWeight: FontWeight.w600),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),

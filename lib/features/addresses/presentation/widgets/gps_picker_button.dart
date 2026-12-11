@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/addresses/presentation/screens/map_picker_screen.dart';
 
@@ -68,7 +69,7 @@ class GpsPickerButton extends StatelessWidget {
                         ? 'تم تحديد الموقع على الخريطة'
                         : 'حدّد موقعك على الخريطة',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: _hasLocation
@@ -83,7 +84,7 @@ class GpsPickerButton extends StatelessWidget {
                     textDirection:
                         _hasLocation ? TextDirection.ltr : null,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
                       color: AppColors.mutedText,
                     ),

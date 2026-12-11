@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:zayyak/core/services/location_service.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/shared/widgets/primary_button.dart';
 
@@ -166,7 +167,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                   const Text(
                     'حرّك الخريطة لتضع الدبوس على باب المكان بالظبط',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 13,
                       color: AppColors.mutedText,
                     ),
@@ -179,7 +180,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                       '${point.longitude.toStringAsFixed(5)}',
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 12,
                         color: AppColors.lightText,
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/reviews/domain/entities/product_review.dart';
@@ -39,7 +40,7 @@ class ReviewCard extends StatelessWidget {
                       ? review.customerName![0].toUpperCase()
                       : '؟',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontWeight: FontWeight.w700,
                     color: AppColors.taupe,
                   ),
@@ -53,7 +54,7 @@ class ReviewCard extends StatelessWidget {
                     Text(
                       review.customerName ?? 'عميل',
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.charcoal,
@@ -62,7 +63,7 @@ class ReviewCard extends StatelessWidget {
                     Text(
                       formatDateTime(review.createdAt),
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 10,
                         color: AppColors.mutedText,
                       ),
@@ -92,7 +93,7 @@ class ReviewCard extends StatelessWidget {
             Text(
               review.comment!,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 13,
                 color: AppColors.charcoal,
                 height: 1.6,
@@ -111,7 +112,7 @@ class ReviewCard extends StatelessWidget {
                 child: const Text(
                   'مخفي',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 10,
                     color: AppColors.error,
                   ),

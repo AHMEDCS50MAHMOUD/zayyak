@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/validators.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
@@ -94,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Text(
                   'ليس لديك حساب؟ ',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 14,
                     color: AppColors.mutedText,
                   ),
@@ -104,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: const Text(
                     'سجّل الآن',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppColors.taupe,
@@ -120,7 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               icon: const Icon(Icons.storefront_outlined, size: 18),
               label: const Text(
                 'انضم كصاحب محل',
-                style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600),
+                style: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),

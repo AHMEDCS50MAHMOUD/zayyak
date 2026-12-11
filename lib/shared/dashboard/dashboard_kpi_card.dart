@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
 class DashboardKpiCard extends StatelessWidget {
@@ -46,7 +47,7 @@ class DashboardKpiCard extends StatelessWidget {
             child: Text(
               value,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.charcoal,
@@ -56,7 +57,7 @@ class DashboardKpiCard extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 12,
               color: AppColors.mutedText,
             ),
@@ -69,7 +70,7 @@ class DashboardKpiCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 11,
                   color: AppColors.lightText,
                 ),

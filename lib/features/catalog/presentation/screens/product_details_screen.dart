@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/cart/domain/entities/cart_item.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
@@ -270,17 +271,16 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     Text(
                       p.storeName!,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 12,
                         color: AppColors.mutedText,
-                        letterSpacing: .5,
                       ),
                     ),
                   const SizedBox(height: 4),
                   Text(
                     p.name,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       color: AppColors.charcoal,
@@ -291,7 +291,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                   PriceWidget(
                     price: price,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -303,7 +303,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     Text(
                       p.description!,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 14,
                         color: AppColors.mutedText,
                         height: 1.7,
@@ -320,7 +320,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       const Text(
                         'اللون:',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.charcoal,
@@ -330,7 +330,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       Text(
                         _color,
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 15,
                           color: AppColors.mutedText,
                         ),
@@ -350,7 +350,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                   const Text(
                     'المقاس:',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.charcoal,
@@ -371,7 +371,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     Text(
                       'متبقي $stock قطع فقط!',
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 13,
                         color: AppColors.warning,
                         fontWeight: FontWeight.w600,
@@ -384,7 +384,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       child: Text(
                         'هذا الخيار غير متوفر حالياً',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 13,
                           color: AppColors.error,
                         ),
@@ -500,7 +500,7 @@ class _BottomBar extends StatelessWidget {
                     ? 'أضف للسلة · ${_fmt(price * quantity)}'
                     : 'اختر المقاس أولاً',
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/onboarding/data/onboarding_prefs.dart';
 import 'package:zayyak/features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -126,7 +127,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                   child: const Text(
                     'تخطي',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       color: AppColors.mutedText,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -180,7 +181,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                           child: Text(
                             isLast ? 'ابدأ التسوق' : 'التالي',
                             style: const TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.family,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: AppColors.white,
@@ -262,7 +263,7 @@ class _OnboardPageView extends StatelessWidget {
                   page.headline,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
                     color: AppColors.charcoal,
@@ -274,7 +275,7 @@ class _OnboardPageView extends StatelessWidget {
                   page.body,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                     color: AppColors.mutedText,

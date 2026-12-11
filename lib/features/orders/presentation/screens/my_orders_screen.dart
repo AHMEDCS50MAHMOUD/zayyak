@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
@@ -122,7 +123,7 @@ class _OrderCardState extends State<_OrderCard> {
                         child: Text(
                           order.storeName,
                           style: const TextStyle(
-                            fontFamily: 'Cairo', fontSize: 15,
+                            fontFamily: AppFonts.family, fontSize: 15,
                             fontWeight: FontWeight.w700, color: AppColors.charcoal),
                         ),
                       ),
@@ -132,7 +133,7 @@ class _OrderCardState extends State<_OrderCard> {
                   const SizedBox(height: 4),
                   Text(
                     'طلب #${order.id.substring(0, 6).toUpperCase()}  ·  ${formatDateTime(order.createdAt)}',
-                    style: const TextStyle(fontFamily: 'Cairo', fontSize: 11,
+                    style: const TextStyle(fontFamily: AppFonts.family, fontSize: 11,
                         color: AppColors.mutedText),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -140,10 +141,10 @@ class _OrderCardState extends State<_OrderCard> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('${order.lines.fold(0, (s, l) => s + l.quantity)} قطعة',
-                          style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                          style: const TextStyle(fontFamily: AppFonts.family, fontSize: 13,
                               color: AppColors.mutedText)),
                       Text(_fmt(order.total),
-                          style: const TextStyle(fontFamily: 'Cairo', fontSize: 16,
+                          style: const TextStyle(fontFamily: AppFonts.family, fontSize: 16,
                               fontWeight: FontWeight.w700, color: AppColors.charcoal)),
                     ],
                   ),
@@ -167,12 +168,12 @@ class _OrderCardState extends State<_OrderCard> {
                           Expanded(
                             child: Text(
                               '${line.quantity} × ${line.productName} (${line.color} / ${line.size})',
-                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                              style: const TextStyle(fontFamily: AppFonts.family, fontSize: 13,
                                   color: AppColors.charcoal),
                             ),
                           ),
                           Text(_fmt(line.unitPrice * line.quantity),
-                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+                              style: const TextStyle(fontFamily: AppFonts.family, fontSize: 13,
                                   fontWeight: FontWeight.w600)),
                         ],
                       ),
@@ -201,7 +202,7 @@ class _OrderCardState extends State<_OrderCard> {
                           ),
                         ),
                         child: const Text('إلغاء الطلب',
-                            style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                            style: TextStyle(fontFamily: AppFonts.family, fontSize: 14,
                                 fontWeight: FontWeight.w600)),
                       ),
                     ),
@@ -223,9 +224,9 @@ class _OrderCardState extends State<_OrderCard> {
 
 Widget _AmountRow(String label, String value, {bool bold = false}) {
   final style = bold
-      ? const TextStyle(fontFamily: 'Cairo', fontSize: 15,
+      ? const TextStyle(fontFamily: AppFonts.family, fontSize: 15,
           fontWeight: FontWeight.w700, color: AppColors.charcoal)
-      : const TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.mutedText);
+      : const TextStyle(fontFamily: AppFonts.family, fontSize: 13, color: AppColors.mutedText);
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
+import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:zayyak/features/reviews/domain/usecases/submit_review.dart';
 import 'package:zayyak/features/reviews/presentation/providers/reviews_providers.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
-import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:zayyak/shared/widgets/primary_button.dart';
 
 /// Bottom sheet for submitting a review.
@@ -126,7 +127,7 @@ class _SubmitReviewSheetState extends ConsumerState<_SubmitReviewSheet> {
           Text(
             'قيّم ${widget.productName}',
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.charcoal,
@@ -136,7 +137,7 @@ class _SubmitReviewSheetState extends ConsumerState<_SubmitReviewSheet> {
           const Text(
             'تقييمك يساعد العملاء الآخرين',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 13,
               color: AppColors.mutedText,
             ),
@@ -154,11 +155,11 @@ class _SubmitReviewSheetState extends ConsumerState<_SubmitReviewSheet> {
             controller: _commentCtrl,
             maxLines: 3,
             maxLength: 400,
-            style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
+            style: const TextStyle(fontFamily: AppFonts.family, fontSize: 14),
             decoration: InputDecoration(
               hintText: 'أضف تعليقك (اختياري)',
               hintStyle: const TextStyle(
-                  fontFamily: 'Cairo', color: AppColors.mutedText),
+                  fontFamily: AppFonts.family, color: AppColors.mutedText),
               filled: true,
               fillColor: AppColors.surface,
               border: OutlineInputBorder(

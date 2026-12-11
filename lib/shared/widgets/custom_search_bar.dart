@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
 class CustomSearchBar extends StatelessWidget {
@@ -55,7 +56,7 @@ class CustomSearchBar extends StatelessWidget {
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 14,
                   color: AppColors.charcoal,
                 ),
@@ -67,7 +68,7 @@ class CustomSearchBar extends StatelessWidget {
                   filled: false,
                   contentPadding: EdgeInsets.zero,
                   hintStyle: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 14,
                     color: AppColors.mutedText,
                   ),

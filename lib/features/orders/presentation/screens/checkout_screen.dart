@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/error/failures.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
@@ -163,7 +164,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               textDirection: TextDirection.ltr,
                               onSubmitted: (_) => _addCoupon(),
                               style: const TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: AppFonts.family,
                                 fontSize: 15,
                                 letterSpacing: 1.5,
                               ),
@@ -201,7 +202,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       const Text(
                         'الخصم يُحسب عند تأكيد الطلب ويظهر في صفحة "طلباتي"',
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 11,
                           color: AppColors.mutedText,
                         ),
@@ -257,7 +258,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'سيتواصل معك كل محل لتأكيد الطلب. السعر النهائي يحسبه النظام.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     color: AppColors.mutedText,
                   ),
@@ -296,7 +297,7 @@ class _Card extends StatelessWidget {
                 Text(
                   title!,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.charcoal,
@@ -324,7 +325,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontFamily: 'Cairo',
+      fontFamily: AppFonts.family,
       fontSize: bold ? 15 : 13,
       fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
       color: bold

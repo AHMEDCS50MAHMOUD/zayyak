@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
 
 /// Wraps customer-facing screens with a persistent bottom navigation bar.
@@ -158,7 +159,7 @@ class _NavItem extends StatelessWidget {
                           child: Text(
                             badge > 9 ? '9+' : '$badge',
                             style: const TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.family,
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                               color: AppColors.white,
@@ -174,7 +175,7 @@ class _NavItem extends StatelessWidget {
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 200),
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
                 color: isSelected ? AppColors.taupe : AppColors.mutedText,

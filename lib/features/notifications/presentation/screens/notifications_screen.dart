@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/usecase/usecase.dart';
 import 'package:zayyak/core/utils/formatters.dart';
@@ -29,7 +30,7 @@ class NotificationsScreen extends ConsumerWidget {
             child: const Text(
               'قراءة الكل',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 color: AppColors.taupe,
                 fontSize: 13,
               ),
@@ -136,7 +137,7 @@ class _NotifTile extends StatelessWidget {
                         child: Text(
                           notification.title,
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 14,
                             fontWeight: isUnread
                                 ? FontWeight.w700
@@ -163,7 +164,7 @@ class _NotifTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       color: AppColors.mutedText,
                       height: 1.5,
@@ -173,7 +174,7 @@ class _NotifTile extends StatelessWidget {
                   Text(
                     formatDateTime(notification.createdAt),
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 10,
                       color: AppColors.lightText,
                     ),

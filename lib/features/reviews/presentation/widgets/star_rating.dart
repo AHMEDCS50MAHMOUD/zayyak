@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 
 /// Read-only star display.
 class StarRating extends StatelessWidget {
@@ -29,7 +30,7 @@ class StarRating extends StatelessWidget {
           Text(
             rating.toStringAsFixed(1),
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: size * 0.85,
               fontWeight: FontWeight.w700,
               color: AppColors.charcoal,
@@ -40,7 +41,7 @@ class StarRating extends StatelessWidget {
           Text(
             '($reviewCount)',
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: size * 0.75,
               color: AppColors.mutedText,
             ),

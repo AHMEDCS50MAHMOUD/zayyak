@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/subscriptions/domain/entities/subscription_info.dart';
 
 class SubscriptionStatusChip extends StatelessWidget {
@@ -28,7 +29,7 @@ class SubscriptionStatusChip extends StatelessWidget {
       child: Text(
         info.statusLabel,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/subscriptions/presentation/providers/subscriptions_providers.dart';
 
@@ -51,7 +52,7 @@ class SubscriptionBanner extends ConsumerWidget {
               child: Text(
                 message,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 13,
                   color: color,
                   fontWeight: FontWeight.w500,

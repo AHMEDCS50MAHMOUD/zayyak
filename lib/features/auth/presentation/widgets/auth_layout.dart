@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
 /// Premium auth wrapper: logo, title, scrollable form.
@@ -56,7 +57,7 @@ class AuthLayout extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: AppColors.charcoal,
@@ -67,7 +68,7 @@ class AuthLayout extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       color: AppColors.mutedText,
                       height: 1.6,

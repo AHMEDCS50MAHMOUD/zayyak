@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
@@ -62,7 +63,7 @@ class ProductCard extends StatelessWidget {
                           child: Text(
                             'نفد المخزون',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.family,
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: AppColors.white,
@@ -86,10 +87,9 @@ class ProductCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 10,
                         color: AppColors.mutedText,
-                        letterSpacing: .3,
                       ),
                     ),
                   const SizedBox(height: 2),
@@ -98,7 +98,7 @@ class ProductCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.charcoal,
@@ -193,7 +193,7 @@ class ProductCardHorizontal extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.charcoal,

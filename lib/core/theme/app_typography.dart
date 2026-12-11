@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 
-/// Zayyak typography scale using Cairo (Arabic) + system fallback.
-/// Cairo font files must be placed at:
-///   assets/fonts/Cairo-Regular.ttf
-///   assets/fonts/Cairo-Medium.ttf
-///   assets/fonts/Cairo-SemiBold.ttf
-///   assets/fonts/Cairo-Bold.ttf
-/// and declared in pubspec.yaml under flutter: fonts:
+/// Zayyak typography scale (IBM Plex Sans Arabic, see [AppFonts]).
+///
+/// No letter spacing on purpose: in Flutter a non-zero spacing breaks the
+/// joining of Arabic letters. Use it only on short Latin-only labels.
 abstract final class AppTypography {
-  static const String _family = 'Cairo';
+  static const String _family = AppFonts.family;
 
   static const TextTheme textTheme = TextTheme(
     // Editorial / headlines
@@ -17,7 +15,6 @@ abstract final class AppTypography {
       fontFamily: _family,
       fontSize: 40,
       fontWeight: FontWeight.w700,
-      letterSpacing: -1,
       height: 1.2,
       color: AppColors.charcoal,
     ),
@@ -25,7 +22,6 @@ abstract final class AppTypography {
       fontFamily: _family,
       fontSize: 32,
       fontWeight: FontWeight.w700,
-      letterSpacing: -0.5,
       height: 1.25,
       color: AppColors.charcoal,
     ),
@@ -107,21 +103,18 @@ abstract final class AppTypography {
       fontFamily: _family,
       fontSize: 14,
       fontWeight: FontWeight.w600,
-      letterSpacing: 0.5,
       color: AppColors.charcoal,
     ),
     labelMedium: TextStyle(
       fontFamily: _family,
       fontSize: 12,
       fontWeight: FontWeight.w500,
-      letterSpacing: 0.3,
       color: AppColors.mutedText,
     ),
     labelSmall: TextStyle(
       fontFamily: _family,
       fontSize: 11,
       fontWeight: FontWeight.w500,
-      letterSpacing: 0.5,
       color: AppColors.mutedText,
     ),
   );

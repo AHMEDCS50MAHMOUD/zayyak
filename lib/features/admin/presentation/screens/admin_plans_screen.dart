@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/subscriptions/domain/entities/plan.dart';
@@ -51,7 +52,7 @@ class AdminPlansScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'باقة جديدة',
-          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600),
+          style: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w600),
         ),
       ),
       body: plans.when(
@@ -107,7 +108,7 @@ class _Note extends StatelessWidget {
       'الباقة الموقوفة لا تظهر عند قبول محل جديد، لكن المحلات المشتركة فيها '
       'تفضل شغّالة. لا يمكن حذف باقة لأن اشتراكات سابقة مرتبطة بها.',
       style: TextStyle(
-        fontFamily: 'Cairo',
+        fontFamily: AppFonts.family,
         fontSize: 12,
         color: AppColors.mutedText,
         height: 1.6,
@@ -151,7 +152,7 @@ class _PlanCard extends StatelessWidget {
                   child: Text(
                     plan.name,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: AppColors.charcoal,
@@ -164,7 +165,7 @@ class _PlanCard extends StatelessWidget {
             Text(
               '${formatMoney(plan.monthlyPrice)} / شهر',
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.taupe,
@@ -174,7 +175,7 @@ class _PlanCard extends StatelessWidget {
             Text(
               commission,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 12,
                 color: AppColors.mutedText,
               ),
@@ -185,7 +186,7 @@ class _PlanCard extends StatelessWidget {
                 child: Text(
                   plan.description!,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
                     color: AppColors.charcoal,
                     height: 1.5,
@@ -198,7 +199,7 @@ class _PlanCard extends StatelessWidget {
                 Text(
                   plan.isActive ? 'مفعّلة' : 'موقوفة',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color:
@@ -335,7 +336,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               Text(
                 _isEdit ? 'تعديل الباقة' : 'باقة جديدة',
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppColors.charcoal,

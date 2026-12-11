@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
@@ -107,9 +108,9 @@ class _Header extends ConsumerWidget {
                 const Text(
                   'Zayyak',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
-                    color: AppColors.taupe,
+                    color: AppColors.gold,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -118,7 +119,7 @@ class _Header extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,
@@ -287,7 +288,7 @@ class _SectionTitle extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: AppColors.charcoal,
@@ -398,7 +399,7 @@ class _OrdersByStatus extends StatelessWidget {
                   Text(
                     formatCount(count),
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: status.statusColor,
@@ -408,7 +409,7 @@ class _OrdersByStatus extends StatelessWidget {
                     status.label,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
                       color: AppColors.mutedText,
                     ),
@@ -473,7 +474,7 @@ class _ToolTile extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: AppColors.charcoal,
@@ -482,7 +483,7 @@ class _ToolTile extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       color: AppColors.mutedText,
                     ),

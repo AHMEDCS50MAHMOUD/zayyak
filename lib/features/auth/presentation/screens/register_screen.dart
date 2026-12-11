@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/validators.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
@@ -122,14 +123,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 const Text(
                   'لديك حساب؟ ',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                  style: TextStyle(fontFamily: AppFonts.family, fontSize: 14,
                       color: AppColors.mutedText),
                 ),
                 GestureDetector(
                   onTap: () => context.go(AppRoutes.login),
                   child: const Text(
                     'سجّل الدخول',
-                    style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                    style: TextStyle(fontFamily: AppFonts.family, fontSize: 14,
                         fontWeight: FontWeight.w700, color: AppColors.taupe),
                   ),
                 ),

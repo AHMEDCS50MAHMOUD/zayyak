@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/admin/domain/entities/admin_dashboard.dart';
@@ -19,7 +20,7 @@ class ActivityFeed extends StatelessWidget {
         child: Center(
           child: Text(
             'لا يوجد نشاط بعد',
-            style: TextStyle(fontFamily: 'Cairo', color: AppColors.mutedText),
+            style: TextStyle(fontFamily: AppFonts.family, color: AppColors.mutedText),
           ),
         ),
       );
@@ -103,7 +104,7 @@ class _ActivityRow extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.charcoal,
@@ -113,7 +114,7 @@ class _ActivityRow extends StatelessWidget {
                 Text(
                   formatDateTime(item.at),
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     color: AppColors.mutedText,
                   ),
@@ -125,7 +126,7 @@ class _ActivityRow extends StatelessWidget {
             Text(
               formatMoney(amount),
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppColors.charcoal,

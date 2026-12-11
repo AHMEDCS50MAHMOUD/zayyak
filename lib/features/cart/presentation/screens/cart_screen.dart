@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/cart/domain/entities/cart_item.dart';
 import 'package:zayyak/features/cart/presentation/providers/cart_providers.dart';
@@ -48,7 +49,7 @@ class CartScreen extends ConsumerWidget {
                 if (ok == true) await ctrl.clear();
               },
               child: const Text('تفريغ',
-                  style: TextStyle(fontFamily: 'Cairo', color: AppColors.error)),
+                  style: TextStyle(fontFamily: AppFonts.family, color: AppColors.error)),
             ),
         ],
       ),
@@ -112,7 +113,7 @@ class _StoreGroupHeader extends StatelessWidget {
         Text(
           storeName,
           style: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.taupe,
@@ -180,7 +181,7 @@ class _CartItemCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: AppColors.charcoal,
@@ -202,7 +203,7 @@ class _CartItemCard extends StatelessWidget {
                 Text(
                   '${item.color} · ${item.size}',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 12,
                     color: AppColors.mutedText,
                   ),
@@ -219,7 +220,7 @@ class _CartItemCard extends StatelessWidget {
                     Text(
                       _fmt(item.lineTotal),
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.charcoal,
@@ -272,17 +273,17 @@ class _CartSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('إجمالي المنتجات',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                  style: TextStyle(fontFamily: AppFonts.family, fontSize: 14,
                       color: AppColors.mutedText)),
               Text(_fmt(subtotal),
-                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 16,
+                  style: const TextStyle(fontFamily: AppFonts.family, fontSize: 16,
                       fontWeight: FontWeight.w700, color: AppColors.charcoal)),
             ],
           ),
           const SizedBox(height: 4),
           const Text(
             'رسوم الشحن وكود الخصم يُحسبان في الخطوة التالية',
-            style: TextStyle(fontFamily: 'Cairo', fontSize: 11,
+            style: TextStyle(fontFamily: AppFonts.family, fontSize: 11,
                 color: AppColors.mutedText),
           ),
           const SizedBox(height: AppSpacing.md),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/validators.dart';
 import 'package:zayyak/features/addresses/domain/entities/address_draft.dart';
@@ -130,7 +131,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
           children: [
             // Label chips
             const Text('نوع العنوان',
-                style: TextStyle(fontFamily: 'Cairo', fontSize: 14,
+                style: TextStyle(fontFamily: AppFonts.family, fontSize: 14,
                     fontWeight: FontWeight.w600, color: AppColors.charcoal)),
             const SizedBox(height: 8),
             Wrap(
@@ -188,7 +189,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('تعيين كعنوان افتراضي',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                  style: TextStyle(fontFamily: AppFonts.family, fontSize: 14)),
               value: _isDefault,
               onChanged: (v) => setState(() => _isDefault = v),
             ),
@@ -229,12 +230,12 @@ class _Field extends StatelessWidget {
         textDirection: direction,
         maxLines: maxLines,
         validator: validator,
-        style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
+        style: const TextStyle(fontFamily: AppFonts.family, fontSize: 14),
         decoration: InputDecoration(
           labelText: label,
           filled: true,
           fillColor: AppColors.white,
-          labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+          labelStyle: const TextStyle(fontFamily: AppFonts.family, fontSize: 13,
               color: AppColors.mutedText),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),

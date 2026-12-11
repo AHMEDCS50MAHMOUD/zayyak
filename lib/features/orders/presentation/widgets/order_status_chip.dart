@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 
 extension OrderStatusUi on OrderStatus {
@@ -37,7 +38,7 @@ class OrderStatusChip extends StatelessWidget {
       child: Text(
         status.label,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,

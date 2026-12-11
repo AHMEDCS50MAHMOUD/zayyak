@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/theme/app_typography.dart';
 
+/// Zayyak luxury theme: forest green for actions and navigation, warm ivory
+/// backgrounds, champagne gold only for small decorative details.
 abstract final class AppTheme {
   static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.cream,
+      fontFamily: AppFonts.family,
+      scaffoldBackgroundColor: AppColors.background,
+      splashColor: AppColors.forest.withValues(alpha: 0.06),
+      highlightColor: AppColors.forest.withValues(alpha: 0.04),
       colorScheme: const ColorScheme.light(
-        primary: AppColors.taupe,
-        onPrimary: AppColors.white,
-        primaryContainer: AppColors.taupeLight,
-        onPrimaryContainer: AppColors.taupeDark,
-        secondary: AppColors.charcoal,
-        onSecondary: AppColors.white,
+        primary: AppColors.primary,
+        onPrimary: AppColors.onPrimary,
+        primaryContainer: AppColors.forestTint,
+        onPrimaryContainer: AppColors.forest,
+        secondary: AppColors.gold,
+        onSecondary: AppColors.charcoal,
         surface: AppColors.white,
         onSurface: AppColors.charcoal,
+        surfaceContainerHighest: AppColors.softBeige,
         outline: AppColors.border,
         outlineVariant: AppColors.divider,
         error: AppColors.error,
@@ -28,17 +35,16 @@ abstract final class AppTheme {
 
     return base.copyWith(
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.cream,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.charcoal,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.charcoal,
-          letterSpacing: 0.2,
         ),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarBrightness: Brightness.light,
@@ -76,39 +82,38 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.taupe, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: const BorderSide(color: AppColors.error),
         ),
         hintStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
-          color: AppColors.mutedText,
+          color: AppColors.mutedGray,
         ),
         labelStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
-          color: AppColors.mutedText,
+          color: AppColors.secondaryText,
         ),
       ),
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.charcoal,
-          foregroundColor: AppColors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
           disabledBackgroundColor: AppColors.border,
-          disabledForegroundColor: AppColors.mutedText,
+          disabledForegroundColor: AppColors.secondaryText,
           minimumSize: const Size(double.infinity, 52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
           ),
           elevation: 0,
         ),
@@ -116,14 +121,14 @@ abstract final class AppTheme {
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.charcoal,
-          side: const BorderSide(color: AppColors.charcoal, width: 1.2),
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary, width: 1.2),
           minimumSize: const Size(64, 52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -133,23 +138,43 @@ abstract final class AppTheme {
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.taupe,
+          foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
 
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 1,
+        highlightElevation: 2,
+        extendedTextStyle: const TextStyle(
+          fontFamily: AppFonts.family,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        ),
+      ),
+
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
-        selectedColor: AppColors.charcoal,
-        labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13),
-        secondaryLabelStyle: const TextStyle(
-          fontFamily: 'Cairo',
+        selectedColor: AppColors.primary,
+        checkmarkColor: AppColors.onPrimary,
+        labelStyle: const TextStyle(
+          fontFamily: AppFonts.family,
           fontSize: 13,
-          color: AppColors.white,
+          color: AppColors.charcoal,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: AppFonts.family,
+          fontSize: 13,
+          color: AppColors.onPrimary,
         ),
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(
@@ -169,23 +194,23 @@ abstract final class AppTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.white,
-        indicatorColor: AppColors.taupe.withValues(alpha: 0.15),
+        indicatorColor: AppColors.forestTint,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? AppColors.taupe
-                : AppColors.mutedText,
+                ? AppColors.primary
+                : AppColors.secondaryText,
             size: 22,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: states.contains(WidgetState.selected)
-                ? AppColors.taupe
-                : AppColors.mutedText,
+                ? AppColors.primary
+                : AppColors.secondaryText,
           ),
         ),
         height: 64,
@@ -195,11 +220,12 @@ abstract final class AppTheme {
 
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.forest,
+        actionTextColor: AppColors.gold,
         contentTextStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
-          color: AppColors.white,
+          color: AppColors.ivory,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -213,32 +239,54 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         titleTextStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: AppColors.charcoal,
         ),
         contentTextStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
           height: 1.6,
-          color: AppColors.mutedText,
+          color: AppColors.secondaryText,
+        ),
+      ),
+
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.white,
+        modalBackgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusXl),
+          ),
         ),
       ),
 
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.taupe,
+        color: AppColors.primary,
+      ),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primary.withValues(alpha: 0.22),
+        selectionHandleColor: AppColors.primary,
       ),
 
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.taupe
-              : AppColors.mutedText,
+              ? AppColors.white
+              : AppColors.mutedGray,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.taupeLight
+              ? AppColors.primary
+              : AppColors.softBeige,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Colors.transparent
               : AppColors.border,
         ),
       ),
@@ -246,9 +294,10 @@ abstract final class AppTheme {
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.taupe
+              ? AppColors.primary
               : AppColors.border,
         ),
+        checkColor: WidgetStateProperty.all(AppColors.onPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     );

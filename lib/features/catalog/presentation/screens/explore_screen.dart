@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/catalog/domain/entities/catalog_query.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
@@ -187,7 +188,7 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 13,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             color: selected ? AppColors.white : AppColors.charcoal,

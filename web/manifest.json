@@ -1,11 +1,11 @@
 {
-    "name": "zayyak",
-    "short_name": "zayyak",
+    "name": "Zayyak - Fashion Marketplace",
+    "short_name": "Zayyak",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FBEDD7",
+    "theme_color": "#123D32",
+    "description": "Zayyak: a fashion marketplace for the best clothing stores in Egypt.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

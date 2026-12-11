@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/subscriptions/domain/entities/subscription_info.dart';
@@ -56,7 +57,7 @@ class StoreSubscriptionScreen extends ConsumerWidget {
               const Text(
                 'سجل المدفوعات',
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.charcoal,
@@ -74,7 +75,7 @@ class StoreSubscriptionScreen extends ConsumerWidget {
                       child: Text(
                         'لا توجد مدفوعات مسجّلة بعد',
                         style: TextStyle(
-                            fontFamily: 'Cairo', color: AppColors.mutedText),
+                            fontFamily: AppFonts.family, color: AppColors.mutedText),
                         textAlign: TextAlign.center,
                       ),
                     );
@@ -103,7 +104,7 @@ class StoreSubscriptionScreen extends ConsumerWidget {
                 child: const Text(
                   'لتجديد اشتراكك أو تغيير الباقة، تواصل مع فريق Zayyak على واتساب.',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
                     color: AppColors.taupe,
                     height: 1.6,
@@ -140,7 +141,7 @@ class _SubscriptionCard extends StatelessWidget {
               Text(
                 'باقة ${info.planName}',
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.white,
@@ -153,7 +154,7 @@ class _SubscriptionCard extends StatelessWidget {
           Text(
             formatMoney(info.monthlyPrice) + ' / شهر',
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 14,
               color: AppColors.lightText,
             ),
@@ -199,12 +200,12 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(label,
               style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 13,
                   color: AppColors.lightText)),
           Text(value,
               style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: valueColor)),
@@ -257,7 +258,7 @@ class _PaymentTile extends StatelessWidget {
                 Text(
                   '$months ${months == 1 ? 'شهر' : 'أشهر'} · ${formatMoney(amount)}',
                   style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.charcoal),
@@ -265,7 +266,7 @@ class _PaymentTile extends StatelessWidget {
                 Text(
                   'تم التسجيل ${formatDateTime(paidAt)}',
                   style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
                       color: AppColors.mutedText),
                 ),
@@ -275,7 +276,7 @@ class _PaymentTile extends StatelessWidget {
           Text(
             'حتى ${formatShortDate(periodEnd)}',
             style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 11,
                 color: AppColors.mutedText),
           ),

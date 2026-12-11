@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/stores/domain/entities/store.dart';
 
@@ -46,7 +47,7 @@ class StoreCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.charcoal,
@@ -64,7 +65,7 @@ class StoreCard extends StatelessWidget {
                 Text(
                   store.city,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     color: AppColors.mutedText,
                   ),
@@ -85,7 +86,7 @@ class StoreCard extends StatelessWidget {
                 child: const Text(
                   'شحن مجاني',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: AppColors.success,

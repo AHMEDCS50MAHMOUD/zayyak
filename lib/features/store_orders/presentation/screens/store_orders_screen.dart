@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/error/failures.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/core/utils/link_launcher.dart';
@@ -222,7 +223,7 @@ class _StoreOrdersScreenState extends ConsumerState<StoreOrdersScreen> {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 13,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             color: selected ? AppColors.white : AppColors.charcoal,
@@ -285,7 +286,7 @@ class _OrderCard extends StatelessWidget {
                       Text(
                         order.customerName,
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.charcoal,
@@ -295,7 +296,7 @@ class _OrderCard extends StatelessWidget {
                         'طلب #${order.id.substring(0, 6).toUpperCase()}'
                         '  ·  ${formatDateTime(order.createdAt)}',
                         style: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 11,
                             color: AppColors.mutedText),
                       ),
@@ -317,7 +318,7 @@ class _OrderCard extends StatelessWidget {
                   child: Text(
                     '${order.city} - ${order.address}',
                     style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 12,
                         color: AppColors.mutedText),
                   ),
@@ -337,7 +338,7 @@ class _OrderCard extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 32),
                     textStyle: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -354,7 +355,7 @@ class _OrderCard extends StatelessWidget {
                 Text(order.customerPhone,
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 12,
                         color: AppColors.mutedText)),
                 const Spacer(),
@@ -381,7 +382,7 @@ class _OrderCard extends StatelessWidget {
               Text(
                 'ملاحظات: ${order.notes}',
                 style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     color: AppColors.mutedText),
               ),
@@ -399,14 +400,14 @@ class _OrderCard extends StatelessWidget {
                         '${line.quantity} × ${line.productName} '
                         '(${line.color} / ${line.size})',
                         style: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 13,
                             color: AppColors.charcoal),
                       ),
                     ),
                     Text(formatMoney(line.unitPrice * line.quantity),
                         style: const TextStyle(
-                            fontFamily: 'Cairo', fontSize: 13)),
+                            fontFamily: AppFonts.family, fontSize: 13)),
                   ],
                 ),
               ),
@@ -434,7 +435,7 @@ class _OrderCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(order.paymentMethod.label,
                         style: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 13,
                             color: AppColors.mutedText)),
                   ],
@@ -455,7 +456,7 @@ class _OrderCard extends StatelessWidget {
                         foregroundColor: AppColors.success,
                         side: const BorderSide(color: AppColors.success),
                         textStyle: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 13,
                             fontWeight: FontWeight.w600),
                         shape: RoundedRectangleBorder(
@@ -487,7 +488,7 @@ class _OrderCard extends StatelessWidget {
                         ),
                         child: Text(_advanceLabel(next),
                             style: const TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: AppFonts.family,
                                 fontWeight: FontWeight.w700)),
                       ),
                     ),
@@ -506,7 +507,7 @@ class _OrderCard extends StatelessWidget {
                       ),
                       child: const Text('إلغاء',
                           style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.family,
                               fontWeight: FontWeight.w600)),
                     ),
                 ],
@@ -527,12 +528,12 @@ class _Amount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = bold
-        ? const TextStyle(fontFamily: 'Cairo', fontSize: 15,
+        ? const TextStyle(fontFamily: AppFonts.family, fontSize: 15,
             fontWeight: FontWeight.w700, color: AppColors.charcoal)
         : muted
-            ? const TextStyle(fontFamily: 'Cairo', fontSize: 12,
+            ? const TextStyle(fontFamily: AppFonts.family, fontSize: 12,
                 color: AppColors.mutedText)
-            : const TextStyle(fontFamily: 'Cairo', fontSize: 13,
+            : const TextStyle(fontFamily: AppFonts.family, fontSize: 13,
                 color: AppColors.mutedText);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),

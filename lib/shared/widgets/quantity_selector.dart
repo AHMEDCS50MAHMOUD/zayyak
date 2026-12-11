@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
 class QuantitySelector extends StatelessWidget {
@@ -35,7 +36,7 @@ class QuantitySelector extends StatelessWidget {
               '$value',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.charcoal,

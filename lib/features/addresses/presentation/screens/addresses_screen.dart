@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
 import 'package:zayyak/features/addresses/presentation/providers/addresses_providers.dart';
@@ -29,7 +30,7 @@ class AddressesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'عنوان جديد',
-          style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600),
+          style: TextStyle(fontFamily: AppFonts.family, fontWeight: FontWeight.w600),
         ),
       ),
       body: addresses.when(

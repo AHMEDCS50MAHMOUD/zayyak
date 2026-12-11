@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/notifications/presentation/providers/notifications_providers.dart';
 
 /// Drop-in AppBar action: bell icon with unread badge.
@@ -21,7 +22,7 @@ class NotificationBell extends ConsumerWidget {
         label: Text(
           count > 9 ? '9+' : '$count',
           style: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 9,
             fontWeight: FontWeight.w700,
           ),

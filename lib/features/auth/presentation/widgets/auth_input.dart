@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
 class AuthInput extends StatelessWidget {
@@ -39,7 +40,7 @@ class AuthInput extends StatelessWidget {
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
       style: const TextStyle(
-        fontFamily: 'Cairo',
+        fontFamily: AppFonts.family,
         fontSize: 15,
         color: AppColors.charcoal,
       ),
@@ -50,7 +51,7 @@ class AuthInput extends StatelessWidget {
         filled: true,
         fillColor: AppColors.surface,
         labelStyle: const TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
           color: AppColors.mutedText,
         ),

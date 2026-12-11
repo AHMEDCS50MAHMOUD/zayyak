@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
 
@@ -45,7 +46,7 @@ class ProfileScreen extends ConsumerWidget {
                           ? user!.fullName[0].toUpperCase()
                           : '?',
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
                         color: AppColors.taupe,
@@ -61,7 +62,7 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         user?.fullName ?? 'مستخدم',
                         style: const TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: AppColors.charcoal,
@@ -71,7 +72,7 @@ class ProfileScreen extends ConsumerWidget {
                         Text(
                           user!.phone!,
                           style: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 13,
                             color: AppColors.mutedText,
                           ),
@@ -134,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
             child: Text(
               'Zayyak v1.0',
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 11,
                 color: AppColors.lightText,
               ),
@@ -202,7 +203,7 @@ class _ProfileItem extends StatelessWidget {
       title: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Cairo',
+          fontFamily: AppFonts.family,
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: c,

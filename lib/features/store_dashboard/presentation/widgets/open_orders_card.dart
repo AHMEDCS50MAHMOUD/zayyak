@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/store_dashboard/domain/entities/store_dashboard.dart';
@@ -35,7 +36,7 @@ class OpenOrdersCard extends StatelessWidget {
                     child: Text(
                       'لا توجد طلبات تنتظر إجراء منك',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.charcoal,
@@ -83,7 +84,7 @@ class _Step extends StatelessWidget {
           Text(
             formatCount(value),
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: value == 0 ? AppColors.lightText : color,
@@ -93,7 +94,7 @@ class _Step extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 11,
               color: AppColors.mutedText,
             ),

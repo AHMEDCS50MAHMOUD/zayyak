@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/catalog/domain/entities/catalog_query.dart';
 import 'package:zayyak/features/catalog/presentation/providers/catalog_providers.dart';
@@ -52,7 +53,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
               title: Text(
                 store.name,
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppColors.white,
@@ -71,7 +72,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
                       height: 200,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.taupe.withValues(alpha: 0.15),
+                        color: AppColors.gold.withValues(alpha: 0.15),
                       ),
                     ),
                   ),
@@ -83,7 +84,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
                       height: 80,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.taupe.withValues(alpha: 0.08),
+                        color: AppColors.gold.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
@@ -105,7 +106,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
                           size: 16, color: AppColors.taupe),
                       const SizedBox(width: 4),
                       Text(store.city,
-                          style: const TextStyle(fontFamily: 'Cairo',
+                          style: const TextStyle(fontFamily: AppFonts.family,
                               fontSize: 13, color: AppColors.mutedText)),
                       const SizedBox(width: AppSpacing.md),
                       const Icon(Icons.local_shipping_outlined,
@@ -115,7 +116,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
                         store.shippingFee == 0
                             ? 'شحن مجاني'
                             : 'شحن ${store.shippingFee.toInt()} ج.م',
-                        style: const TextStyle(fontFamily: 'Cairo',
+                        style: const TextStyle(fontFamily: AppFonts.family,
                             fontSize: 13, color: AppColors.mutedText),
                       ),
                     ],
@@ -124,7 +125,7 @@ class _StorePageScreenState extends ConsumerState<StorePageScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       store.description!,
-                      style: const TextStyle(fontFamily: 'Cairo',
+                      style: const TextStyle(fontFamily: AppFonts.family,
                           fontSize: 13, color: AppColors.mutedText, height: 1.6),
                     ),
                   ],

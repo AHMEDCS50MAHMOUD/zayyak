@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/auth/presentation/providers/auth_controller.dart';
 import 'package:zayyak/features/catalog/domain/entities/catalog_query.dart';
@@ -120,7 +121,7 @@ class _HomeAppBar extends StatelessWidget {
                 Text(
                   'Zayyak',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: AppColors.taupe,
@@ -130,7 +131,7 @@ class _HomeAppBar extends StatelessWidget {
                 Text(
                   greeting,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
                     color: AppColors.mutedText,
                     fontWeight: FontWeight.w400,
@@ -170,7 +171,7 @@ class _PromoBanner extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF242321), Color(0xFF3E3A36)],
+          colors: [AppColors.forestDark, AppColors.forest],
         ),
       ),
       child: Stack(
@@ -184,7 +185,7 @@ class _PromoBanner extends StatelessWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.taupe.withValues(alpha: 0.15),
+                color: AppColors.gold.withValues(alpha: 0.15),
               ),
             ),
           ),
@@ -196,7 +197,7 @@ class _PromoBanner extends StatelessWidget {
               height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.taupe.withValues(alpha: 0.08),
+                color: AppColors.gold.withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -213,7 +214,7 @@ class _PromoBanner extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.taupe.withValues(alpha: 0.3),
+                    color: AppColors.gold.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(
                       AppSpacing.radiusCircle,
                     ),
@@ -221,9 +222,9 @@ class _PromoBanner extends StatelessWidget {
                   child: const Text(
                     'كولكشن جديد',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
-                      color: AppColors.taupeLight,
+                      color: AppColors.gold,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -232,7 +233,7 @@ class _PromoBanner extends StatelessWidget {
                 const Text(
                   'اكتشف أحدث\nالتشكيلات',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,
@@ -243,7 +244,7 @@ class _PromoBanner extends StatelessWidget {
                 const Text(
                   'من أفضل المحلات المصرية',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 12,
                     color: AppColors.lightText,
                   ),
@@ -308,7 +309,7 @@ class _CategoriesRow extends ConsumerWidget {
                 Text(
                   cat.name,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: AppColors.charcoal,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/notifications/domain/entities/notification.dart';
 
 /// Displays a brief overlay toast when a new notification arrives.
@@ -21,7 +22,7 @@ void showNotificationToast(BuildContext context, AppNotification notification) {
                 Text(
                   notification.title,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,
                     fontSize: 13,
@@ -32,7 +33,7 @@ void showNotificationToast(BuildContext context, AppNotification notification) {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     color: AppColors.lightText,
                     fontSize: 12,
                   ),

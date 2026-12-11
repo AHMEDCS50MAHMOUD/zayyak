@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/shared/dashboard/payment_stats.dart';
@@ -58,7 +59,7 @@ class PaymentStatsCard extends StatelessWidget {
           Text(
             'نسبة التحصيل $percent%',
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 11,
               color: AppColors.mutedText,
             ),
@@ -117,7 +118,7 @@ class _Amount extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 12,
             color: AppColors.mutedText,
           ),
@@ -128,7 +129,7 @@ class _Amount extends StatelessWidget {
           child: Text(
             formatMoney(amount),
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: color,
@@ -138,7 +139,7 @@ class _Amount extends StatelessWidget {
         Text(
           '${formatCount(count)} طلب',
           style: const TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 11,
             color: AppColors.lightText,
           ),
@@ -171,13 +172,13 @@ class _Line extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: color),
+            style: TextStyle(fontFamily: AppFonts.family, fontSize: 13, color: color),
           ),
           const Spacer(),
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.charcoal,

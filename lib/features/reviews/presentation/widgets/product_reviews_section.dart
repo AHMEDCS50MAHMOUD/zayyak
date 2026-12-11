@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
+import 'package:zayyak/features/reviews/domain/entities/review_eligibility.dart';
 import 'package:zayyak/features/reviews/presentation/providers/reviews_providers.dart';
 import 'package:zayyak/features/reviews/presentation/screens/submit_review_sheet.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/review_card.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
-import 'package:zayyak/features/reviews/domain/entities/review_eligibility.dart';
 import 'package:zayyak/shared/widgets/loading_skeleton.dart';
 
 /// Drop this widget inside the product details ListView.
@@ -60,7 +61,7 @@ class ProductReviewsSection extends ConsumerWidget {
                     const Text(
                       'التقييمات',
                       style: TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.charcoal,
@@ -95,7 +96,7 @@ class ProductReviewsSection extends ConsumerWidget {
                       horizontal: AppSpacing.sm,
                     ),
                     textStyle: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -136,7 +137,7 @@ class ProductReviewsSection extends ConsumerWidget {
                 child: Text(
                   'لا توجد تقييمات بعد. كن أول من يقيّم!',
                   style: TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     color: AppColors.mutedText,
                   ),
                 ),

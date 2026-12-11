@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/addresses/domain/entities/customer_address.dart';
 import 'package:zayyak/features/addresses/presentation/providers/addresses_providers.dart';
@@ -59,7 +60,7 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
             const Text(
               'عنوان التوصيل',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.charcoal,
@@ -75,7 +76,7 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
               label: const Text(
                 'إضافة',
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -111,7 +112,7 @@ class _AddressPickerState extends ConsumerState<AddressPicker> {
                   Text(
                     'أضف عنواناً للتوصيل',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       color: AppColors.taupe,
                       fontWeight: FontWeight.w600,

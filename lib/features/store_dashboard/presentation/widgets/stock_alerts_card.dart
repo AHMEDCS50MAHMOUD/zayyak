@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/store_dashboard/domain/entities/store_dashboard.dart';
@@ -55,7 +56,7 @@ class StockAlertsCard extends StatelessWidget {
                   Text(
                     'مخزونك سليم، لا توجد تنبيهات',
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 13,
                       color: AppColors.mutedText,
                     ),
@@ -71,7 +72,7 @@ class StockAlertsCard extends StatelessWidget {
                     'و${stock.outOfStock + stock.lowStock - stock.items.length} '
                     'خيار آخر، افتح المنتجات للتفاصيل',
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 11,
                       color: AppColors.mutedText,
                     ),
@@ -82,7 +83,7 @@ class StockAlertsCard extends StatelessWidget {
             const Text(
               'المنتجات المفعّلة فقط',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 10,
                 color: AppColors.lightText,
               ),
@@ -109,7 +110,7 @@ class _Stat extends StatelessWidget {
           Text(
             formatCount(value),
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: color,
@@ -118,7 +119,7 @@ class _Stat extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: AppFonts.family,
               fontSize: 11,
               color: AppColors.mutedText,
             ),
@@ -150,7 +151,7 @@ class _ItemRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.charcoal,
@@ -159,7 +160,7 @@ class _ItemRow extends StatelessWidget {
                 Text(
                   '${item.color} · ${item.size}',
                   style: const TextStyle(
-                    fontFamily: 'Cairo',
+                    fontFamily: AppFonts.family,
                     fontSize: 11,
                     color: AppColors.mutedText,
                   ),
@@ -176,7 +177,7 @@ class _ItemRow extends StatelessWidget {
             child: Text(
               item.isOut ? 'نفد' : 'متبقي ${item.stock}',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: color,

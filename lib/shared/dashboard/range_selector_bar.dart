@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/shared/dashboard/dashboard_range.dart';
@@ -122,7 +123,7 @@ class _RangeChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                 color: selected ? AppColors.white : AppColors.charcoal,

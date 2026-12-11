@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/store_dashboard/domain/entities/store_dashboard.dart';
@@ -60,7 +61,7 @@ class StoreSubscriptionCard extends StatelessWidget {
                   Text(
                     headline,
                     style: TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: color,
@@ -69,7 +70,7 @@ class StoreSubscriptionCard extends StatelessWidget {
                   Text(
                     detail,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       color: AppColors.mutedText,
                       height: 1.5,

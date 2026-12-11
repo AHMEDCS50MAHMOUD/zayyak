@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/core/utils/formatters.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
@@ -24,7 +25,7 @@ class StoreReviewsCard extends StatelessWidget {
           ? const Text(
               'لا توجد تقييمات على منتجاتك بعد',
               style: TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 13,
                 color: AppColors.mutedText,
               ),
@@ -37,7 +38,7 @@ class StoreReviewsCard extends StatelessWidget {
                     Text(
                       reviews.average.toStringAsFixed(1),
                       style: const TextStyle(
-                        fontFamily: 'Cairo',
+                        fontFamily: AppFonts.family,
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: AppColors.charcoal,
@@ -55,7 +56,7 @@ class StoreReviewsCard extends StatelessWidget {
                         Text(
                           '${formatCount(reviews.count)} تقييم',
                           style: const TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: AppFonts.family,
                             fontSize: 11,
                             color: AppColors.mutedText,
                           ),
@@ -98,7 +99,7 @@ class _ReviewRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: AppFonts.family,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.charcoal,
@@ -108,7 +109,7 @@ class _ReviewRow extends StatelessWidget {
             Text(
               formatShortDate(item.createdAt),
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 11,
                 color: AppColors.lightText,
               ),
@@ -121,7 +122,7 @@ class _ReviewRow extends StatelessWidget {
             child: Text(
               comment,
               style: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: AppFonts.family,
                 fontSize: 13,
                 color: AppColors.charcoal,
                 height: 1.5,

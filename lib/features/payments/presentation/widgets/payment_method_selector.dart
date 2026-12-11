@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
+import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/payments/domain/entities/payment_method.dart';
 
@@ -22,7 +23,7 @@ class PaymentMethodSelector extends StatelessWidget {
         const Text(
           'طريقة الدفع',
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.family,
             fontSize: 15,
             fontWeight: FontWeight.w700,
             color: AppColors.charcoal,
@@ -112,7 +113,7 @@ class _MethodCard extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.family,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: comingSoon
@@ -132,7 +133,7 @@ class _MethodCard extends StatelessWidget {
                           child: const Text(
                             'قريباً',
                             style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: AppFonts.family,
                                 fontSize: 10,
                                 color: AppColors.taupe,
                                 fontWeight: FontWeight.w600),
@@ -144,7 +145,7 @@ class _MethodCard extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Cairo',
+                      fontFamily: AppFonts.family,
                       fontSize: 12,
                       color: AppColors.mutedText,
                     ),
