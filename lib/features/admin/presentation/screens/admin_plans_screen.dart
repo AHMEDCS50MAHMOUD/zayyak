@@ -46,7 +46,7 @@ class AdminPlansScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         onPressed: () => showPlanForm(context),
         icon: const Icon(Icons.add_rounded),

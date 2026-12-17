@@ -126,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 side: const BorderSide(color: AppColors.border),
-                foregroundColor: AppColors.charcoal,
+                foregroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),

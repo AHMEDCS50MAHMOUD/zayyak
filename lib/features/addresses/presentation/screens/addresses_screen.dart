@@ -24,7 +24,7 @@ class AddressesScreen extends ConsumerWidget {
         backgroundColor: AppColors.cream,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         onPressed: () => context.push(AppRoutes.addressForm),
         icon: const Icon(Icons.add_rounded),

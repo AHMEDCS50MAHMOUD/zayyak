@@ -24,7 +24,7 @@ class StarRating extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.star_rounded, size: size, color: const Color(0xFFF5A623)),
+        Icon(Icons.star_rounded, size: size, color: AppColors.gold),
         const SizedBox(width: 3),
         if (showValue)
           Text(
@@ -79,7 +79,7 @@ class StarPicker extends StatelessWidget {
                 i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: size,
                 color: i <= value
-                    ? const Color(0xFFF5A623)
+                    ? AppColors.gold
                     : AppColors.border,
               ),
             ),

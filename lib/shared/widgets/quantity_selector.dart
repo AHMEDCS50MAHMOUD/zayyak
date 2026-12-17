@@ -70,7 +70,7 @@ class _Btn extends StatelessWidget {
         decoration: BoxDecoration(
           color: onTap == null
               ? Colors.transparent
-              : AppColors.charcoal.withValues(alpha: 0.06),
+              : AppColors.primary.withValues(alpha: 0.08),
           shape: BoxShape.circle,
         ),
         child: Icon(

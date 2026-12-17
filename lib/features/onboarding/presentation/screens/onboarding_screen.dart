@@ -26,19 +26,19 @@ class _OnboardPage {
 const _pages = [
   _OnboardPage(
     emoji: '✨',
-    accentColor: Color(0xFFD4C4B0),
+    accentColor: AppColors.gold,
     headline: 'اكتشف أسلوبك الخاص',
     body: 'اكتشف أحدث صيحات الموضة من أفضل المحلات في مكان واحد.',
   ),
   _OnboardPage(
     emoji: '🏪',
-    accentColor: Color(0xFFC8B8A0),
+    accentColor: AppColors.forest,
     headline: 'محلات أكتر، اختيارات أكتر',
     body: 'اكتشف المحلات القريبة منك وتصفح تشكيلاتها بسهولة.',
   ),
   _OnboardPage(
     emoji: '🛍️',
-    accentColor: Color(0xFFA18D77),
+    accentColor: AppColors.gold,
     headline: 'اختياراتك، على مزاجك',
     body: 'اختار منتجاتك، حدد المقاس واللون، واستمتع بتجربة تسوق سهلة.',
   ),
@@ -171,7 +171,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         child: FilledButton(
                           onPressed: _next,
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.charcoal,
+                            backgroundColor: AppColors.primary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                 AppSpacing.radiusMd,

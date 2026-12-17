@@ -57,11 +57,11 @@ class _SizeChip extends StatelessWidget {
         width: 52,
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.charcoal : AppColors.surface,
+          color: isSelected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           border: Border.all(
             color: isSelected
-                ? AppColors.charcoal
+                ? AppColors.primary
                 : isEnabled
                     ? AppColors.border
                     : AppColors.divider,

@@ -489,7 +489,7 @@ class _BottomBar extends StatelessWidget {
             child: FilledButton(
               onPressed: onAdd,
               style: FilledButton.styleFrom(
-                backgroundColor: canAdd ? AppColors.charcoal : AppColors.border,
+                backgroundColor: canAdd ? AppColors.primary : AppColors.border,
                 minimumSize: const Size(double.infinity, 52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),

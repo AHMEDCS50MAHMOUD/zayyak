@@ -55,7 +55,7 @@ class _ActivityRow extends StatelessWidget {
         ActivityType.subscriptionPayment =>
           (Icons.payments_rounded, AppColors.success),
         ActivityType.review =>
-          (Icons.star_rounded, const Color(0xFFF5A623)),
+          (Icons.star_rounded, AppColors.gold),
       };
 
   String get _title {

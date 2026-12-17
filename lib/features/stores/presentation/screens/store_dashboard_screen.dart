@@ -255,7 +255,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _ToolTile(
             icon: Icons.local_offer_rounded,
-            color: const Color(0xFF7A5C8C),
+            color: AppColors.plum,
             title: 'الكوبونات',
             subtitle: 'أكواد خصم لعملائك',
             onTap: () => context.push(AppRoutes.storeCoupons),
@@ -323,7 +323,7 @@ class _KpiGrid extends StatelessWidget {
           value: formatMoney(orders.net),
           caption: 'بعد عمولة ${formatMoney(orders.commission)}',
           icon: Icons.account_balance_wallet_rounded,
-          color: const Color(0xFF4A7C59),
+          color: AppColors.success,
         ),
       DashboardKpiCard(
         title: 'الطلبات',
@@ -345,7 +345,7 @@ class _KpiGrid extends StatelessWidget {
             ? 'لا توجد تقييمات'
             : '${formatCount(reviews.count)} تقييم',
         icon: Icons.star_rounded,
-        color: const Color(0xFFF5A623),
+        color: AppColors.gold,
       ),
     ];
 

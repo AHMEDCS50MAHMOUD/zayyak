@@ -216,7 +216,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _ToolTile(
             icon: Icons.subscriptions_rounded,
-            color: const Color(0xFF4A6C8C),
+            color: AppColors.info,
             title: 'الاشتراكات',
             subtitle: 'متابعة وتجديد اشتراكات المحلات',
             badge: data.subscriptions.expiringSoon,
@@ -225,7 +225,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _ToolTile(
             icon: Icons.workspace_premium_rounded,
-            color: const Color(0xFF7A5C8C),
+            color: AppColors.plum,
             title: 'الباقات',
             subtitle: 'إنشاء الباقات وتعديل أسعارها وتفعيلها',
             onTap: () => context.push(AppRoutes.adminPlans),
@@ -310,7 +310,7 @@ class _KpiGrid extends StatelessWidget {
         value: formatCount(data.customers.total),
         caption: '+${formatCount(data.customers.newInRange)} جديد في الفترة',
         icon: Icons.people_rounded,
-        color: const Color(0xFF7A5C8C),
+        color: AppColors.plum,
       ),
       DashboardKpiCard(
         title: 'المحلات',
@@ -338,7 +338,7 @@ class _KpiGrid extends StatelessWidget {
         value: formatMoney(data.subscriptions.revenueInRange),
         caption: 'الإجمالي ${formatMoney(data.subscriptions.revenueTotal)}',
         icon: Icons.account_balance_wallet_rounded,
-        color: const Color(0xFF4A7C59),
+        color: AppColors.success,
       ),
       DashboardKpiCard(
         title: 'عمولات الطلبات',

@@ -65,11 +65,11 @@ class _ColorChip extends StatelessWidget {
           vertical: AppSpacing.xs + 2,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.charcoal : AppColors.surface,
+          color: isSelected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusCircle),
           border: Border.all(
             color: isSelected
-                ? AppColors.charcoal
+                ? AppColors.primary
                 : isEnabled
                     ? AppColors.border
                     : AppColors.divider,

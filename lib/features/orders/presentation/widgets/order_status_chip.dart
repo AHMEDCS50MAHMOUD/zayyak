@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/features/orders/domain/entities/order_status.dart';
 
@@ -12,11 +13,11 @@ extension OrderStatusUi on OrderStatus {
       };
 
   Color get statusColor => switch (this) {
-        OrderStatus.pending   => const Color(0xFFD4874A),
-        OrderStatus.confirmed => const Color(0xFF4A6C8C),
-        OrderStatus.shipped   => const Color(0xFF7A5C8C),
-        OrderStatus.delivered => const Color(0xFF4A7C59),
-        OrderStatus.cancelled => const Color(0xFFC0392B),
+        OrderStatus.pending   => AppColors.statusPending,
+        OrderStatus.confirmed => AppColors.statusConfirmed,
+        OrderStatus.shipped   => AppColors.statusShipped,
+        OrderStatus.delivered => AppColors.statusDelivered,
+        OrderStatus.cancelled => AppColors.statusCancelled,
       };
 }
 

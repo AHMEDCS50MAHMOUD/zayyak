@@ -212,10 +212,10 @@ class _AdminSubscriptionsScreenState
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? AppColors.charcoal : AppColors.white,
+          color: selected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(99),
           border: Border.all(
-              color: selected ? AppColors.charcoal : AppColors.border),
+              color: selected ? AppColors.primary : AppColors.border),
         ),
         child: Text(
           label,

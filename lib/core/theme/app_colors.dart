@@ -38,6 +38,7 @@ abstract final class AppColors {
   static const error = Color(0xFFB3382C);
   static const warning = Color(0xFFD4874A);
   static const info = Color(0xFF4A6C8C);
+  static const plum = Color(0xFF7A5C8C); // secondary accent for dashboard tiles
 
   // ---- order status ----
   static const statusPending = Color(0xFFD4874A);

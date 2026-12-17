@@ -215,10 +215,10 @@ class _StoreOrdersScreenState extends ConsumerState<StoreOrdersScreen> {
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? AppColors.charcoal : AppColors.white,
+          color: selected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(99),
           border: Border.all(
-              color: selected ? AppColors.charcoal : AppColors.border),
+              color: selected ? AppColors.primary : AppColors.border),
         ),
         child: Text(
           label,
@@ -480,7 +480,7 @@ class _OrderCard extends StatelessWidget {
                       child: FilledButton(
                         onPressed: onAdvance,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.charcoal,
+                          backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(AppSpacing.radiusMd),

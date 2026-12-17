@@ -103,10 +103,10 @@ class _RangeChip extends StatelessWidget {
           vertical: 6,
         ),
         decoration: BoxDecoration(
-          color: selected ? AppColors.charcoal : AppColors.white,
+          color: selected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusCircle),
           border: Border.all(
-            color: selected ? AppColors.charcoal : AppColors.border,
+            color: selected ? AppColors.primary : AppColors.border,
           ),
         ),
         child: Row(
