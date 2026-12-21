@@ -56,35 +56,73 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
     final currentIndex = _currentIndex(location);
-    final cart = ref.watch(cartProvider);
+    final cartItemCount = ref.watch(
+      cartProvider.select((cart) => cart.itemCount),
+    );
 
     return Scaffold(
       body: child,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(top: BorderSide(color: AppColors.divider, width: .8)),
-        ),
+        color: AppColors.ivory,
         child: SafeArea(
-          child: SizedBox(
-            height: 60,
-            child: Row(
-              children: [
-                for (var i = 0; i < _tabs.length; i++)
-                  Expanded(
-                    child: _NavItem(
-                      tab: _tabs[i],
-                      isSelected: i == currentIndex,
-                      badge:
-                          _tabs[i].route == AppRoutes.cart && cart.itemCount > 0
-                          ? cart.itemCount
-                          : 0,
-                      onTap: () {
-                        if (i != currentIndex) context.go(_tabs[i].route);
-                      },
-                    ),
-                  ),
-              ],
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+            child: Container(
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.softBeige, width: .8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tabWidth = constraints.maxWidth / _tabs.length;
+
+                    return Stack(
+                      children: [
+                        AnimatedPositionedDirectional(
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          start: currentIndex * tabWidth + 2,
+                          top: 2,
+                          bottom: 2,
+                          width: tabWidth - 4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppColors.forestTint,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            for (var i = 0; i < _tabs.length; i++)
+                              Expanded(
+                                child: _NavItem(
+                                  tab: _tabs[i],
+                                  isSelected: i == currentIndex,
+                                  badge:
+                                      _tabs[i].route == AppRoutes.cart &&
+                                          cartItemCount > 0
+                                      ? cartItemCount
+                                      : 0,
+                                  onTap: () {
+                                    if (i != currentIndex) {
+                                      context.go(_tabs[i].route);
+                                    }
+                                  },
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -124,66 +162,65 @@ class _NavItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      isSelected ? tab.activeIcon : tab.icon,
-                      key: ValueKey(isSelected),
-                      size: 22,
-                      color: isSelected ? AppColors.taupe : AppColors.mutedText,
-                    ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    isSelected ? tab.activeIcon : tab.icon,
+                    key: ValueKey(isSelected),
+                    size: 22,
+                    color: isSelected
+                        ? AppColors.forest
+                        : AppColors.secondaryText,
                   ),
-                  if (badge > 0)
-                    Positioned(
-                      top: -4,
-                      left: -4,
-                      child: Container(
-                        width: 16,
-                        height: 16,
-                        decoration: const BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            badge > 9 ? '9+' : '$badge',
-                            style: const TextStyle(
-                              fontFamily: AppFonts.family,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.white,
-                            ),
+                ),
+                if (badge > 0)
+                  PositionedDirectional(
+                    top: -4,
+                    start: -4,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: const BoxDecoration(
+                        color: AppColors.error,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          badge > 9 ? '9+' : '$badge',
+                          style: const TextStyle(
+                            fontFamily: AppFonts.family,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white,
                           ),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 2),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: TextStyle(
-                fontFamily: AppFonts.family,
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                color: isSelected ? AppColors.taupe : AppColors.mutedText,
-              ),
-              child: Text(tab.label),
+          ),
+          const SizedBox(height: 2),
+          AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 200),
+            style: TextStyle(
+              fontFamily: AppFonts.family,
+              fontSize: 10,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+              color: isSelected ? AppColors.forest : AppColors.secondaryText,
             ),
-          ],
-        ),
+            child: Text(tab.label),
+          ),
+        ],
       ),
     );
   }
