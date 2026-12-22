@@ -15,6 +15,7 @@ import 'package:zayyak/features/cart/presentation/screens/cart_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/home_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/product_details_screen.dart';
+import 'package:zayyak/features/catalog/presentation/screens/shops_screen.dart';
 import 'package:zayyak/features/catalog/presentation/screens/store_page_screen.dart';
 import 'package:zayyak/features/coupons/domain/entities/coupon.dart';
 import 'package:zayyak/features/coupons/presentation/screens/coupon_form_screen.dart';
@@ -62,6 +63,7 @@ abstract final class AppRoutes {
   static const storeSubscription = '/store/subscription';
   static const product = '/product';
   static const shop = '/shop';
+  static const shops = '/shops';
   static const cart = '/cart';
   static const checkout = '/checkout';
   static const orders = '/orders';
@@ -212,6 +214,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         state.extra is Store ? null : AppRoutes.home,
         builder: (context, state) =>
             StorePageScreen(store: state.extra! as Store),
+      ),
+      GoRoute(
+        path: AppRoutes.shops,
+        builder: (context, state) => const ShopsScreen(),
       ),
       GoRoute(
         path: AppRoutes.checkout,

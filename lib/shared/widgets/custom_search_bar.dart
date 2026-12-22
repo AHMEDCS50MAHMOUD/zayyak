@@ -31,21 +31,18 @@ class CustomSearchBar extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCircle),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           border: Border.all(color: AppColors.border),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0A000000),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
         ),
         child: Row(
           children: [
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Icon(Icons.search_rounded, color: AppColors.mutedText, size: 20),
+              child: Icon(
+                Icons.search_rounded,
+                color: AppColors.secondaryText,
+                size: 20,
+              ),
             ),
             Expanded(
               child: TextField(
@@ -62,16 +59,16 @@ class CustomSearchBar extends StatelessWidget {
                 ),
                 decoration: InputDecoration(
                   hintText: hint,
+                  hintStyle: const TextStyle(
+                    fontFamily: AppFonts.family,
+                    fontSize: 14,
+                    color: AppColors.mutedGray,
+                  ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   filled: false,
                   contentPadding: EdgeInsets.zero,
-                  hintStyle: const TextStyle(
-                    fontFamily: AppFonts.family,
-                    fontSize: 14,
-                    color: AppColors.mutedText,
-                  ),
                 ),
               ),
             ),
@@ -80,7 +77,11 @@ class CustomSearchBar extends StatelessWidget {
                 onTap: onClear,
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  child: Icon(Icons.clear_rounded, color: AppColors.mutedText, size: 18),
+                  child: Icon(
+                    Icons.clear_rounded,
+                    color: AppColors.secondaryText,
+                    size: 18,
+                  ),
                 ),
               ),
           ],

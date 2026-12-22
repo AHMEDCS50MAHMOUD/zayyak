@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:zayyak/core/theme/app_colors.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 
-/// Uniform section header: title on the right, optional "see all" on the left.
+/// Section title with a short gold rule under it and an optional "see all"
+/// link in forest green.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     required this.title,
     this.subtitle,
     this.actionLabel,
     this.onAction,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: AppSpacing.md,
-      vertical:   AppSpacing.sm,
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      AppSpacing.lg,
+      AppSpacing.md,
+      AppSpacing.md,
     ),
     super.key,
   });
@@ -34,15 +37,19 @@ class SectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.headlineSmall),
+                Text(
+                  title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    child: Text(subtitle!, style: theme.textTheme.bodySmall),
                   ),
+                const SizedBox(height: 6),
+                Container(width: 28, height: 2, color: AppColors.gold),
               ],
             ),
           ),
@@ -60,14 +67,15 @@ class SectionHeader extends StatelessWidget {
                   Text(
                     actionLabel!,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.taupe,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(width: 2),
                   const Icon(
                     Icons.arrow_back_ios_rounded,
                     size: 11,
-                    color: AppColors.taupe,
+                    color: AppColors.primary,
                   ),
                 ],
               ),

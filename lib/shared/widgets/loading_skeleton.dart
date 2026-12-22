@@ -99,7 +99,7 @@ class ProductsGridSkeleton extends StatelessWidget {
         itemCount: 6,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount:   2,
-          childAspectRatio: 0.72,
+          childAspectRatio: 0.6, // same proportions as ProductCard.gridAspectRatio
           crossAxisSpacing: AppSpacing.md,
           mainAxisSpacing:  AppSpacing.md,
         ),

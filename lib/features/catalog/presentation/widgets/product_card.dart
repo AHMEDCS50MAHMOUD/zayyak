@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zayyak/core/router/app_router.dart';
@@ -7,118 +6,58 @@ import 'package:zayyak/core/theme/app_fonts.dart';
 import 'package:zayyak/core/theme/app_spacing.dart';
 import 'package:zayyak/features/products/domain/entities/product.dart';
 import 'package:zayyak/features/reviews/presentation/widgets/star_rating.dart';
-import 'package:zayyak/shared/widgets/loading_skeleton.dart';
 import 'package:zayyak/shared/widgets/price_widget.dart';
+import 'package:zayyak/shared/widgets/zayyak_network_image.dart';
 
+/// Grid card: the photo is the card. No border, no shadow; the text sits
+/// directly under the image.
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, super.key});
 
   final Product product;
 
+  /// Width / height of one grid cell: a 3:4 photo plus the text block.
+  /// Every product grid uses this so photos keep the same proportions.
+  static const double gridAspectRatio = 0.6;
+
   @override
   Widget build(BuildContext context) {
-    final soldOut = product.totalStock == 0;
-
     return GestureDetector(
       onTap: () => context.push(AppRoutes.product, extra: product),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: AppColors.divider, width: .8),
-        ),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _Photo(product: product)),
+          const SizedBox(height: 10),
+          _Info(product: product),
+        ],
+      ),
+    );
+  }
+}
+
+/// Carousel card: same look, fixed width, 3:4 photo.
+class ProductCardHorizontal extends StatelessWidget {
+  const ProductCardHorizontal({required this.product, super.key});
+
+  final Product product;
+
+  static const double width = 164;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push(AppRoutes.product, extra: product),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: width,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Image ────────────────────────────────────────────────────
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.radiusMd - 1),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (product.coverImage != null)
-                      CachedNetworkImage(
-                        imageUrl: product.coverImage!,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const SkeletonBox(
-                          height: double.infinity,
-                          radius: 0,
-                        ),
-                        errorWidget: (_, __, ___) => Image.network(
-                          product.coverImage!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const _ImagePlaceholder(),
-                        ),
-                      )
-                    else
-                      const _ImagePlaceholder(),
-                    if (soldOut)
-                      Container(
-                        color: AppColors.overlay60,
-                        child: const Center(
-                          child: Text(
-                            'نفد المخزون',
-                            style: TextStyle(
-                              fontFamily: AppFonts.family,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            // ── Info ────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (product.storeName != null)
-                    Text(
-                      product.storeName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.family,
-                        fontSize: 10,
-                        color: AppColors.mutedText,
-                      ),
-                    ),
-                  const SizedBox(height: 2),
-                  Text(
-                    product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.charcoal,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  PriceWidget(price: product.basePrice),
-                  if (product.reviewCount > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: StarRating(
-                        rating: product.avgRating,
-                        size: 12,
-                        reviewCount: product.reviewCount,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            AspectRatio(aspectRatio: 3 / 4, child: _Photo(product: product)),
+            const SizedBox(height: 10),
+            _Info(product: product),
           ],
         ),
       ),
@@ -126,96 +65,102 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder();
-
-  @override
-  Widget build(BuildContext context) => const ColoredBox(
-    color: AppColors.surface,
-    child: Center(
-      child: Icon(Icons.image_outlined, size: 32, color: AppColors.border),
-    ),
-  );
-}
-
-/// Horizontal variant: wider, used in carousels.
-class ProductCardHorizontal extends StatelessWidget {
-  const ProductCardHorizontal({required this.product, super.key});
+class _Photo extends StatelessWidget {
+  const _Photo({required this.product});
 
   final Product product;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push(AppRoutes.product, extra: product),
-      child: Container(
-        width: 160,
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: AppColors.divider, width: .8),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.radiusMd - 1),
-                ),
-                child: product.coverImage != null
-                    ? CachedNetworkImage(
-                        imageUrl: product.coverImage!,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        placeholder: (_, __) => const SkeletonBox(
-                          height: double.infinity,
-                          radius: 0,
-                        ),
-                        errorWidget: (_, __, ___) => Image.network(
-                          product.coverImage!,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          errorBuilder: (_, __, ___) =>
-                              const _ImagePlaceholder(),
-                        ),
-                      )
-                    : const _ImagePlaceholder(),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.charcoal,
+    final soldOut = product.totalStock == 0;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ZayyakNetworkImage(url: product.coverImage),
+          if (soldOut)
+            ColoredBox(
+              color: AppColors.ivory.withValues(alpha: 0.7),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.forest,
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.radiusCircle,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  PriceWidget(price: product.basePrice),
-                  if (product.reviewCount > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: StarRating(
-                        rating: product.avgRating,
-                        size: 12,
-                        reviewCount: product.reviewCount,
-                      ),
+                  child: const Text(
+                    'نفد المخزون',
+                    style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ivory,
                     ),
-                ],
+                  ),
+                ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Info extends StatelessWidget {
+  const _Info({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = product.storeName;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (store != null)
+          Text(
+            store,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppFonts.family,
+              fontSize: 11,
+              color: AppColors.secondaryText,
+            ),
+          ),
+        Text(
+          product.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: AppFonts.family,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.charcoal,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            PriceWidget(price: product.basePrice),
+            if (product.reviewCount > 0)
+              StarRating(
+                rating: product.avgRating,
+                size: 12,
+                reviewCount: product.reviewCount,
+              ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

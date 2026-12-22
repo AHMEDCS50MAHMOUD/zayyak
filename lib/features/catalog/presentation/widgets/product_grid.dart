@@ -51,7 +51,7 @@ class ProductGrid extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 220,
-              childAspectRatio: 0.72,
+              childAspectRatio: ProductCard.gridAspectRatio,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
             ),
